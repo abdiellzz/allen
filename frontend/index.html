@@ -1,17 +1,34 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="theme-color" content="#173f35"><title>ALLEN · Tu curiosidad no tiene límites</title><link rel="icon" href="/static/assets/allen-brand.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/styles/app.css"><link rel="stylesheet" href="/static/styles/v2.css"><link rel="stylesheet" href="/static/styles/tokens.css"><link rel="stylesheet" href="/static/styles/redesign.css"><link rel="stylesheet" href="/static/styles/home.css"></head>
-<body>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#FF7A1A"><title>ALLEN · Tu curiosidad no tiene límites</title><link rel="icon" href="/static/assets/allen-user-logo.png" type="image/png"><link rel="stylesheet" href="/static/styles/app.css"><link rel="stylesheet" href="/static/styles/v2.css"><link rel="stylesheet" href="/static/styles/tokens.css"><link rel="stylesheet" href="/static/styles/redesign.css"><link rel="stylesheet" href="/static/styles/home.css"><link rel="stylesheet" href="/static/styles/shell.css"></head>
+<body class="allen-shell">
 <a href="#content" class="skip">Saltar al contenido</a>
-<div class="layout">
- <aside class="sidebar" aria-label="Navegación principal">
-  <a class="brand" href="#Inicio"><img src="/static/assets/allen.svg" alt="" width="48" height="48"><span>ALLEN<small>Un mundo por descubrir</small></span></a>
-  <div class="nav-label">MI ESPACIO</div><nav id="nav" aria-label="Navegación principal"></nav>
-  <div class="sidebar-bottom"><div class="local-note"><span class="dot"></span> Hecho para aprender sin Internet<small>Tu curiosidad viaja contigo.</small></div><button class="nav-btn" data-page="Privacidad">♧ &nbsp; Tu privacidad</button><button class="nav-btn" data-page="Configuración">⚙ &nbsp; Configuración</button></div>
- </aside>
- <div class="workspace"><header class="topbar"><span id="breadcrumb">Tu espacio de aprendizaje</span><div class="top-actions"><span class="network" id="network"></span><label class="profile-picker"><span class="sr-only">Perfil activo</span><select id="profile-select"></select></label></div></header>
- <main id="content" tabindex="-1"><div class="empty">Preparando tu espacio de aprendizaje…</div></main><footer>Hecho para mentes curiosas. <span>Aprende a tu ritmo, estés donde estés.</span></footer></div>
-</div>
+<header class="allen-bar">
+  <a class="brand" href="#Inicio"><i>i</i>Allen</a>
+  <nav id="nav" class="allen-nav" aria-label="Principal"></nav>
+  <div class="allen-bar-right">
+    <div class="top-actions"><span class="network" id="network"></span><label class="profile-picker" hidden><span class="sr-only">Perfil activo</span><select id="profile-select" tabindex="-1"></select></label></div>
+    <button type="button" class="who" id="who" aria-expanded="false" aria-controls="who-menu"><span id="who-name">Invitado</span></button>
+  </div>
+  <div class="who-menu" id="who-menu" hidden>
+    <button type="button" data-page="Perfil">Mi perfil</button>
+    <button type="button" data-page="Progreso">Mi progreso</button>
+    <button type="button" data-page="Configuración">Configuración</button>
+    <button type="button" data-page="Privacidad">Privacidad</button>
+    <button type="button" data-page="Teacher Studio">Profesor</button>
+    <button type="button" data-page="Cursos">Cursos</button>
+    <button type="button" data-page="Biblioteca">Biblioteca</button>
+    <button type="button" data-page="Quiz">Quiz</button>
+    <button type="button" data-page="Tarjetas">Tarjetas</button>
+    <button type="button" data-page="Plan Allen">Plan Allen</button>
+    <button type="button" data-page="Aventura">Aventura</button>
+    <button type="button" data-page="Método Allen">Método Allen</button>
+    <button type="button" data-page="Practicar">Practicar</button>
+    <button type="button" data-page="Aprender">Aprender</button>
+  </div>
+</header>
+<main id="content" tabindex="-1"><div class="empty">Preparando tu espacio de aprendizaje…</div></main>
+<footer class="allen-footer"><span>Hecho para mentes curiosas.</span><span>Aprende a tu ritmo, estés donde estés.</span></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/static/app.js"></script>
 </body></html>

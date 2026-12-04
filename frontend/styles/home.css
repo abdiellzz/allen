@@ -25,6 +25,7 @@
   align-self:flex-start;background:#fff;border-radius:99px;padding:6px 22px;
   font-size:clamp(19px,2.4vw,26px);color:#C24A00;box-shadow:0 5px 0 #FFD5A8;
 }
+.ah-ask label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ah-ask{
   display:flex;gap:8px;padding:8px;border-radius:99px;background:#fff;
   box-shadow:0 8px 0 #FFD5A8;margin:0;

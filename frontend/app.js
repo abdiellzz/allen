@@ -54,7 +54,7 @@ function licenseDate(value){
 
 function teacherSetupGate(){
  document.body.classList.add('license-locked');
- $('#breadcrumb').textContent='Seguridad inicial';
+ 
  $('#profile-select').closest('label')?.classList.add('hidden');
  content.innerHTML=`
  <section class="license-gate" aria-labelledby="teacher-setup-title">
@@ -73,7 +73,7 @@ function teacherSetupGate(){
 function licenseGate(status){
  const machine=esc(status?.machine_id||'—');
  document.body.classList.add('license-locked');
- $('#breadcrumb').textContent='Activación';
+ 
  $('#profile-select').closest('label')?.classList.add('hidden');
  content.innerHTML=`
  <section class="license-gate" aria-labelledby="license-title">
@@ -119,7 +119,14 @@ const iconSVG=icon;
 function stats(p){return `<div class="stats">${[['flame',p.streak,'días de racha'],['sparkles',p.xp,'XP de curiosidad'],['book-open',p.lessons,'ejercicios completados'],['target',p.quizzes,'quizzes completados']].map(([icon,v,label])=>`<div class="stat"><span class="stat-icon">${iconSVG(icon)}</span><div><b>${v}</b><small>${label}</small></div></div>`).join('')}</div>`;}
 function applyAppearance(){document.documentElement.classList.toggle('large',state.settings.font_size==='grande');document.documentElement.classList.toggle('xlarge',state.settings.font_size==='muy grande');document.documentElement.classList.toggle('contrast',state.settings.high_contrast);}
 function studentAvatar(){const palette=['🐵','🦊','🐼','🐸','🦉'].indexOf(profile()?.avatar);return `<span class="student-avatar palette-${Math.max(0,palette)}" aria-label="Avatar del estudiante">${icon('user-round',24)}</span>`;}
-function updateProfiles(){try{localStorage.setItem('allen-active-profile',String(state.profile));}catch{}const select=$('#profile-select');select.innerHTML=state.profiles.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');select.value=state.profile;const button=$('.sidebar-bottom [data-page="Perfil"]');if(button)button.innerHTML=studentAvatar()+`<span class="nav-text">${esc(profile().name)}</span>`;}
+const whoButton=$('#who'),whoMenu=$('#who-menu');
+if(whoButton&&whoMenu){
+ whoButton.onclick=()=>{whoMenu.hidden=!whoMenu.hidden;whoButton.setAttribute('aria-expanded',String(!whoMenu.hidden));};
+ whoMenu.addEventListener('click',e=>{if(e.target.closest('[data-page]')){whoMenu.hidden=true;whoButton.setAttribute('aria-expanded','false');}});
+ document.addEventListener('click',e=>{if(!whoMenu.hidden&&!e.target.closest('#who-menu')&&!e.target.closest('#who')){whoMenu.hidden=true;whoButton.setAttribute('aria-expanded','false');}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!whoMenu.hidden){whoMenu.hidden=true;whoButton.setAttribute('aria-expanded','false');}});
+}
+function updateProfiles(){try{localStorage.setItem('allen-active-profile',String(state.profile));}catch{}if($('#who-name'))$('#who-name').textContent=profile()?.name||'Invitado';const select=$('#profile-select');select.innerHTML=state.profiles.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');select.value=state.profile;}
 function network(){ $('#network').innerHTML=icon('shield-check',16)+' Privado y offline';$('#network').title='Allen procesa las conversaciones dentro de este dispositivo.'; }
 addEventListener('online',network);addEventListener('offline',network);network();
 window.addEventListener('allen-license-required',()=>guarded(async()=>{await bootstrap();}));
@@ -167,82 +174,13 @@ const navGroups=[
 let storedMode='student';try{storedMode=localStorage.getItem('allen-workspace-mode')||'student';}catch{}
 if(!['student','teacher'].includes(storedMode))storedMode='student';
 document.body.dataset.workspaceMode=storedMode;
-$('#nav').innerHTML=`<div class="workspace-mode" role="group" aria-label="Modo de trabajo"><button data-workspace-mode="student" aria-pressed="${storedMode==='student'}" class="${storedMode==='student'?'active':''}">Estudiante</button><button data-workspace-mode="teacher" aria-pressed="${storedMode==='teacher'}" class="${storedMode==='teacher'?'active':''}">Profesor</button></div>`+navGroups.map(([label,mode,items])=>`<div class="nav-group" data-nav-mode="${mode}" role="group" aria-label="${label}"><span class="nav-group-label">${label}</span>${items.map(([page,name,title])=>`<button class="nav-btn" title="${title}" aria-label="${title}" data-page="${page}"><span class="nav-icon">${icon(name)}</span><span class="nav-text">${title}</span></button>`).join('')}</div>`).join('');
-$('#nav').addEventListener('click',async e=>{const modeButton=e.target.closest('[data-workspace-mode]');if(!modeButton)return;const mode=modeButton.dataset.workspaceMode;if(mode==='teacher'&&!(await ensureTeacherAccess()))return;document.body.dataset.workspaceMode=mode;try{localStorage.setItem('allen-workspace-mode',mode);}catch{}document.querySelectorAll('[data-workspace-mode]').forEach(b=>{const selected=b.dataset.workspaceMode===mode;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});if(mode==='teacher'&&state.page==='Inicio')go('Teacher Studio');if(mode==='student'&&state.page==='Teacher Studio')go('Inicio');});
-$('.brand').innerHTML='<img class="brand-mascot" src="/static/assets/allen-user-logo.png" alt="Allen"><span class="brand-text">ALLEN<small>Aprender es una aventura</small></span>';
-$('.top-actions').insertAdjacentHTML('afterbegin',`<button id="global-search-open" class="icon-action" title="Buscar en Allen (Ctrl+K)" aria-label="Buscar en Allen">${icon('search',18)}<span>Buscar</span><kbd>Ctrl K</kbd></button><button id="theme-toggle" class="icon-action" title="Cambiar tema" aria-label="Cambiar tema">${icon(storedTheme==='dark'?'sun':'moon',18)}</button>`);
-document.body.insertAdjacentHTML('beforeend',`<div id="command-palette" class="command-palette" hidden><div class="command-backdrop" data-command-close></div><section class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title"><h2 id="command-title" class="sr-only">Buscar y navegar en Allen</h2><div class="command-search-row">${icon('search',20)}<input id="command-input" autocomplete="off" placeholder="Buscar cursos, temas y acciones…" aria-label="Buscar en Allen" aria-controls="command-results" aria-autocomplete="list"><kbd>Esc</kbd></div><div id="command-results" role="listbox" aria-label="Resultados de búsqueda"></div><p id="command-status" class="sr-only" role="status" aria-live="polite"></p><p class="command-hint">Enter para abrir · Esc para cerrar · Ctrl+K desde cualquier página</p></section></div>`);
-$('.sidebar-bottom').innerHTML=`<div class="sidebar-allen"><img src="/static/assets/allen-guide.svg" alt="Allen"><div><strong>¿Seguimos?</strong><small>Tu progreso se queda aquí.</small></div></div><button class="nav-btn" data-page="Perfil" title="Mi perfil">${icon('user-round')}<span class="nav-text">Mi perfil</span></button><button class="nav-btn" data-page="Privacidad" title="Privacidad">${icon('shield-check')}<span class="nav-text">Privado y offline</span></button>`;
-const collapse=document.createElement('button');collapse.className='collapse-button';collapse.title='Contraer o expandir menú';collapse.setAttribute('aria-label',collapse.title);collapse.setAttribute('aria-controls','nav');collapse.innerHTML=icon('panel-left-close');$('.sidebar').insertBefore(collapse,$('#nav'));collapse.onclick=()=>{const collapsed=document.body.classList.toggle('sidebar-collapsed');collapse.setAttribute('aria-expanded',String(!collapsed));};collapse.setAttribute('aria-expanded','true');
+$('#nav').innerHTML=['Inicio','Aprender','Practicar','Progreso'].map(page=>`<button class="nav-btn" data-page="${page}"${page==='Inicio'?' aria-current="page"':''}>${page}</button>`).join('');
+
+
+
+
 document.addEventListener('click',e=>{const button=e.target.closest('[data-page]');if(button)go(button.dataset.page);});
-const commandItems=[
- ['Inicio','Inicio','Tu espacio de aprendizaje'],
- ['Aprender','Aprender','Explorar materias y explicaciones'],
- ['Cursos','Cursos','Rutas completas y diagnóstico'],
- ['Método Allen','Método Allen','Técnicas de estudio'],
- ['Plan Allen','Plan Allen','Planificar un examen o meta'],
- ['Biblioteca','Biblioteca','Apuntes y lecturas locales'],
- ['Aventura','Aventura','Misiones educativas'],
- ['Quiz','Quiz','Practicar con preguntas'],
- ['Tarjetas','Tarjetas','Repaso con flashcards'],
- ['Progreso','Progreso','Dashboard y mastery'],
- ['Teacher Studio','Teacher Studio','Crear y revisar cursos'],
- ['Configuración','Configuración','IA local, backups y preferencias']
-];
-let commandReturnFocus=null,commandActiveIndex=0;
-function commandOpen(){
- const modal=$('#command-palette');
- if(!modal.hidden){$('#command-input').focus();return;}
- commandReturnFocus=document.activeElement;
- modal.hidden=false;document.body.classList.add('command-open');
- const input=$('#command-input');input.value='';renderCommandResults('');setTimeout(()=>input.focus(),0);
-}
-function commandClose(){
- const modal=$('#command-palette');if(modal.hidden)return;
- modal.hidden=true;document.body.classList.remove('command-open');
- $('#command-input').removeAttribute('aria-activedescendant');
- if(commandReturnFocus?.isConnected&&commandReturnFocus.focus)commandReturnFocus.focus();
-}
-function updateCommandSelection(index,{wrap=false}={}){
- const items=[...document.querySelectorAll('.command-result')];
- if(!items.length){$('#command-input').removeAttribute('aria-activedescendant');return;}
- commandActiveIndex=wrap?(index+items.length)%items.length:Math.max(0,Math.min(index,items.length-1));
- items.forEach((item,i)=>{const active=i===commandActiveIndex;item.classList.toggle('selected',active);item.setAttribute('aria-selected',String(active));});
- const active=items[commandActiveIndex];
- $('#command-input').setAttribute('aria-activedescendant',active.id);
- active.scrollIntoView({block:'nearest'});
-}
-function renderCommandResults(query=''){
- const q=query.trim().toLowerCase();
- const rows=commandItems.filter(x=>!q||x.join(' ').toLowerCase().includes(q)).slice(0,10);
- commandActiveIndex=0;
- $('#command-results').innerHTML=rows.length?rows.map(([page,title,desc],i)=>`<button id="command-option-${i}" class="command-result" role="option" aria-selected="false" tabindex="-1" data-command-page="${esc(page)}"><span>${icon(page==='Teacher Studio'?'book-open':'arrow-right',18)}<b>${esc(title)}</b></span><small>${esc(desc)}</small></button>`).join(''):`<div class="command-empty"><b>Sin resultados</b><span>Prueba con “curso”, “quiz”, “progreso” o “configuración”.</span></div>`;
- $('#command-status').textContent=rows.length?`${rows.length} resultado${rows.length===1?'':'s'}`:'Sin resultados';
- updateCommandSelection(0);
-}
-$('#global-search-open').onclick=commandOpen;
-$('#command-input').addEventListener('input',e=>renderCommandResults(e.target.value));
-$('#command-palette').addEventListener('click',e=>{if(e.target.closest('[data-command-close]'))commandClose();const item=e.target.closest('[data-command-page]');if(item){commandClose();go(item.dataset.commandPage);}});
-$('#theme-toggle').onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('allen-theme',next);}catch{}document.querySelector('meta[name="theme-color"]').setAttribute('content',next==='dark'?'#111714':'#173f35');const b=$('#theme-toggle');b.innerHTML=icon(next==='dark'?'sun':'moon',18);b.setAttribute('aria-label',next==='dark'?'Usar tema claro':'Usar tema oscuro');b.title=b.getAttribute('aria-label');};
-document.addEventListener('keydown',e=>{
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commandOpen();return;}
- const modal=$('#command-palette');if(modal.hidden)return;
- if(e.key==='Escape'){e.preventDefault();commandClose();return;}
- if(e.key==='Tab'){
-  const focusable=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden);
-  if(!focusable.length){e.preventDefault();return;}
-  const first=focusable[0],last=focusable[focusable.length-1];
-  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-  return;
- }
- if(document.activeElement!==$('#command-input'))return;
- if(e.key==='ArrowDown'){e.preventDefault();updateCommandSelection(commandActiveIndex+1,{wrap:true});}
- else if(e.key==='ArrowUp'){e.preventDefault();updateCommandSelection(commandActiveIndex-1,{wrap:true});}
- else if(e.key==='Home'){e.preventDefault();updateCommandSelection(0);}
- else if(e.key==='End'){e.preventDefault();updateCommandSelection(document.querySelectorAll('.command-result').length-1);}
- else if(e.key==='Enter'){const selected=$('#command-results .command-result[aria-selected="true"]');if(selected){e.preventDefault();selected.click();}}
-});
+
 $('.skip').onclick=e=>{e.preventDefault();content.focus();content.scrollIntoView();};
 $('#profile-select').addEventListener('change',async e=>{chat.controller?.abort();state.profile=Number(e.target.value);resetStudy();updateProfiles();chat={messages:[],id:null,controller:null};quiz=null;await render();});
 function go(page){if(state.page===page){navigationFocusPending=true;render();return;}location.hash=encodeURIComponent(page);}
@@ -257,7 +195,7 @@ async function render(){
  const pageTitle=state.page==='Inicio'?'Inicio':state.page;
  document.title=`${pageTitle} · ALLEN`;
  if(profile()&&!profile().memory?.onboarded){location.replace('/welcome');return;}
- const epoch=++pageEpoch;$('#breadcrumb').textContent=state.page==='Inicio'?'Tu espacio de aprendizaje':state.page;
+ const epoch=++pageEpoch;$('#breadcrumb')&&($('#breadcrumb').textContent=state.page==='Inicio'?'Tu espacio de aprendizaje':state.page);
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page));
  content.setAttribute('aria-busy','true');content.innerHTML=AllenLoader('Preparando tu espacio…');
  try{
@@ -267,7 +205,7 @@ async function render(){
   if(state.page==='Configuración')$('#profile-form')?.parentElement.remove();
   if(state.page==='Perfil'){const avatars=$('#profile-avatar');[...avatars.options].forEach((o,i)=>o.textContent=['Allen naranja','Allen ámbar','Allen crema','Allen verde','Allen violeta'][i]);}
   const group=['Quiz','Matemáticas','Tarjetas'].includes(state.page)?'Practicar':['Tutor','Explicar','Resumir','Aprende IA','Futuro','Idiomas','Programación'].includes(state.page)?'Aprender':state.page;
-  document.querySelectorAll('#nav [data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===group);if(b.dataset.page===group)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  document.querySelectorAll('#nav [data-page]').forEach(b=>{const on=b.dataset.page===group;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   window.scrollTo({top:0,behavior:'instant'});
   const binds={Guardado:bindSaved,Inicio:bindHomeSimple,Aprender:bindLearn,Cursos:()=>bindCourses(content,{api,profileId:state.profile,toast,go}),'Teacher Studio':()=>bindTeacherStudio(content,{api,profileId:state.profile,toast}),'Plan Allen':()=>bindPlanAllen(content,{api,profileId:state.profile,profile:profile(),go,toast}),Practicar:bindHome,Aventura:()=>bindAdventureContinuity(content,state.profile,{api,toast,refresh:()=>render()}),Perfil:bindProfile,Quiz:bindQuiz,Matemáticas:bindQuiz,Biblioteca:bindLibrary,Tarjetas:bindCards,Progreso:bindProgress,Docente:bindProgress,Configuración:bindSettings,Privacidad:bindPrivacy};
   await (binds[state.page]||bindChat)();
