@@ -33,7 +33,9 @@ let storedTheme='light';try{storedTheme=localStorage.getItem('allen-theme')||'li
 if(!['light','dark'].includes(storedTheme))storedTheme='light';
 document.documentElement.dataset.theme=storedTheme;
 // A device without a student name starts on the welcome screen first.
-if(!localStorage.getItem('allen-named'))location.replace('/welcome');
+let namedOnThisDevice=false;
+try{namedOnThisDevice=Boolean(localStorage.getItem('allen-named'));}catch{}
+if(!namedOnThisDevice)location.replace('/welcome');
 let state={profiles:[],settings:{},catalog:{},profile:rememberedProfile,page:'Inicio',model:null,license:null};
 let chat={messages:[],id:null,controller:null},quiz=null,pageEpoch=0;
 let lastActivity=Date.now();
@@ -252,7 +254,7 @@ function focusPageHeading(){
 async function render(){
  const pageTitle=state.page==='Inicio'?'Inicio':state.page;
  document.title=`${pageTitle} · ALLEN`;
- if(profile()&&!profile().memory?.onboarded){showWelcome();navigationFocusPending=false;return;}
+ if(profile()&&!profile().memory?.onboarded){location.replace('/welcome');return;}
  const epoch=++pageEpoch;$('#breadcrumb').textContent=state.page==='Inicio'?'Tu espacio de aprendizaje':state.page;
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page));
  content.setAttribute('aria-busy','true');content.innerHTML=AllenLoader('Preparando tu espacio…');

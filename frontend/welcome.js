@@ -4,6 +4,7 @@ const button=document.getElementById('welcome-submit');
 const error=document.getElementById('welcome-notice');
 
 let token='';
+let placeholderProfile=0;
 
 async function boot(){
   try{
@@ -11,11 +12,19 @@ async function boot(){
     if(!response.ok)return;
     const data=await response.json();
     token=data.token||'';
-    // An entrusted name means this device is already set up: go to the app.
-    if(data.profiles?.some(profile=>profile.memory?.onboarded)){
+    const profiles=data.profiles||[];
+    if(!profiles.length)return;
+    let remembered=1;
+    try{remembered=Number(localStorage.getItem('allen-active-profile'))||profiles[0].id;}catch{}
+    const active=profiles.find(profile=>profile.id===remembered)||profiles[0];
+    // Only skip the welcome screen when the student using this device already
+    // has a name; otherwise the placeholder profile asks for it here.
+    if(active.memory?.onboarded&&active.name&&active.name!=='Explorador'){
       try{localStorage.setItem('allen-named','1');}catch{}
       location.replace('/');
+      return;
     }
+    placeholderProfile=active.id;
   }catch{}
 }
 
@@ -26,15 +35,16 @@ form.addEventListener('submit',async event=>{
   if(!name){error.textContent='Escribe tu nombre para continuar.';input.focus();return;}
   button.disabled=true;
   try{
-    const response=await fetch('/api/profiles',{
-      method:'POST',
+    const response=await fetch(placeholderProfile?`/api/profiles/${placeholderProfile}`:'/api/profiles',{
+      method:placeholderProfile?'PUT':'POST',
       credentials:'same-origin',
       headers:{'Content-Type':'application/json','X-Allen-Token':token},
       body:JSON.stringify({name,level:'Premedia',avatar:'🐵'})
     });
     if(!response.ok)throw new Error('No pudimos guardar tu nombre. Inténtalo otra vez.');
+    const saved=await response.json();
     try{
-      localStorage.setItem('allen-active-profile',String((await response.json()).id));
+      localStorage.setItem('allen-active-profile',String(saved.id||placeholderProfile));
       localStorage.setItem('allen-named','1');
     }catch{}
     location.replace('/');
