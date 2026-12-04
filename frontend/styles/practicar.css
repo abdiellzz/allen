@@ -30,19 +30,32 @@
 /* --- columna central --- */
 .practicar .pr22{position:relative;width:100%;max-width:1020px;margin:0 auto;padding:22px 26px 100px;display:flex;flex-direction:column;gap:34px}
 
-/* --- HERO: nube ancha de 1000x300, sin deformar --- */
-.practicar .pr-hero{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;aspect-ratio:1000/320;max-height:400px;min-height:250px;padding:clamp(18px,3vw,40px) clamp(20px,4vw,54px) clamp(18px,3vw,40px) clamp(34px,9%,110px);isolation:isolate}
-.practicar .pr-hero__cloud{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.practicar .pr-hero__spark path{transform-origin:center;animation:pr-twinkle 3.6s ease-in-out infinite}
-.practicar .pr-hero__spark path:nth-child(2){animation-delay:-1.2s}
-.practicar .pr-hero__spark path:nth-child(3){animation-delay:-2.4s}
-@keyframes pr-twinkle{0%,100%{opacity:.85;scale:1}50%{opacity:1;scale:1.14}}
-.practicar .pr25{position:relative;flex:1 1 260px;max-width:420px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
-.practicar .pr26{font-size:clamp(26px,3vw,44px);font-weight:800;color:#4A2511}
-.practicar .pr27{padding:8px 20px;border-radius:16px;background:#FFFFFF;box-shadow:0 4px 0 #E8A15A;color:#A33F00;font-family:"Baloo 2",sans-serif;font-size:clamp(15px,1.35vw,20px);font-weight:700}
-.practicar .pr28w{position:relative;flex:0 0 auto;display:grid;place-items:center;align-self:flex-end;margin-bottom:-6px}
-.practicar .pr28{width:clamp(150px,17vw,230px);height:auto;display:block;filter:drop-shadow(3px 0 0 #FFF1DD) drop-shadow(-3px 0 0 #FFF1DD) drop-shadow(0 3px 0 #FFF1DD) drop-shadow(0 -3px 0 #FFF1DD);animation:pr-bob 5s ease-in-out infinite}
-@keyframes pr-bob{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -8px;rotate:1.4deg}}
+/* --- HERO: tal cual viene en allen-practicar-hero.html (contenedor 980x420, unidades cqw) --- */
+.practicar .hero{position:relative;width:min(980px,96vw);aspect-ratio:980/420;container-type:inline-size;margin:0 auto;background:none;border:0;box-shadow:none;border-radius:0;padding:0}
+.practicar .hero>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 0 #C24A00);overflow:visible}
+.practicar .hero .txt{position:absolute;left:5.4%;bottom:9%;display:flex;flex-direction:column;align-items:flex-start;gap:2.4cqw}
+.practicar .hero h1{margin:0;font:800 5.7cqw/1.02 "Baloo 2","Trebuchet MS",sans-serif;letter-spacing:0}
+.practicar .hero h1 mark{background:none;position:relative;z-index:0;white-space:nowrap;color:inherit}
+.practicar .hero h1 mark::before{content:"";position:absolute;z-index:-1;left:-.6cqw;right:-.6cqw;bottom:.4cqw;height:2.6cqw;background:#FFD23F;border-radius:.6cqw;rotate:-1.5deg}
+.practicar .hero .pill{background:#fff;color:#C24A00;border-radius:99px;padding:.7cqw 2.4cqw;font:800 2.1cqw "Baloo 2",sans-serif;box-shadow:0 .5cqw 0 #FFD5A8}
+.practicar .hero .allen{position:absolute;right:2.2%;bottom:1.4%;height:96%;width:auto;aspect-ratio:525/560;cursor:pointer;animation:pr-hero-fl 4.5s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(.5cqw 0 0 #fff) drop-shadow(-.5cqw 0 0 #fff) drop-shadow(0 .5cqw 0 #fff) drop-shadow(0 -.5cqw 0 #fff) drop-shadow(0 1cqw 0 rgba(120,50,0,.3))}
+.practicar .hero .allen:hover{animation:pr-hero-wig .6s}
+@keyframes pr-hero-fl{50%{translate:0 -1.4cqw}}
+@keyframes pr-hero-wig{30%{rotate:-4deg}60%{rotate:3deg}}
+.practicar .hero .sw{transform-box:fill-box;transform-origin:50% 100%;animation:pr-hero-sw 3.2s ease-in-out infinite}
+@keyframes pr-hero-sw{50%{rotate:6deg}}
+.practicar .hero .tw{animation:pr-hero-tw 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pr-hero-tw{50%{opacity:.4}}
+.practicar .hero .d0{animation-delay:0s}
+.practicar .hero .d0_2{animation-delay:.2s}
+.practicar .hero .d0_5{animation-delay:.5s}
+.practicar .hero .d0_7{animation-delay:.7s}
+.practicar .hero .d1{animation-delay:1s}
+.practicar .hero .d1_2{animation-delay:1.2s}
+.practicar .hero .d1_4{animation-delay:1.4s}
+.practicar .hero .d1_5{animation-delay:1.5s}
+.practicar .hero .d2{animation-delay:2s}
+@media(prefers-reduced-motion:reduce){.practicar .hero *{animation:none!important}}
 
 /* --- TARJETAS: las formas entregadas como marco real --- */
 .practicar .pr29{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 24px;align-items:start;grid-template-areas:"a a a q q q" "f f e e t t"}
@@ -101,7 +114,7 @@
 .practicar .flota:hover,.practicar .flota:focus-visible{animation-play-state:paused}
 @keyframes pr-flota{0%,100%{translate:0 0}50%{translate:0 -6px}}
 @media(prefers-reduced-motion:reduce){
-  .practicar .flota,.practicar .pr28,.practicar .pr-hero__spark path{animation:none}
+  .practicar .flota,.practicar .hero *{animation:none}
   .practicar .pr29>a,.practicar .pr29>a::before,.practicar img{transition:none}
 }
 
@@ -130,12 +143,7 @@ body.page-practicar main{max-width:none}
 }
 @media(max-width:640px){
   .practicar .pr22{padding:16px 16px 90px;gap:26px}
-  .practicar .pr-hero{aspect-ratio:auto;max-height:none;min-height:0;justify-content:center;text-align:center;gap:8px;padding:26px 20px 16px;background:#FF7A1A;border-radius:36px;box-shadow:0 9px 0 rgba(194,74,0,.18)}
-  .practicar .pr-hero__cloud,.practicar .pr-hero__spark{display:none}
-  .practicar .pr25{align-items:center;flex:1 1 100%}
-  .practicar .pr26{color:#FFF7EC;font-size:30px}
-  .practicar .pr27{background:#FFF7EC}
-  .practicar .pr28{width:170px}
+  .practicar .hero{width:100%;border-radius:26px}
   .practicar .pr29{grid-template-columns:1fr;grid-template-areas:"a" "q" "f" "e" "t";gap:18px}
   .practicar .c-alta{max-width:250px}
   .practicar .c-alta .pr-c{inset:24% 15% 13%;justify-content:center;gap:7px}
