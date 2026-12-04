@@ -150,24 +150,12 @@ export function bindAdventure(root,profileId,{onComplete=()=>{},announce=()=>{}}
 }
 
 export function homeV2Extras({progress={},memory={},recent=[]}={}){
- const strongest=(progress.subjects||[]).slice().sort((a,b)=>(b.seconds||0)-(a.seconds||0))[0];
  const recentTitle=recent?.[0]?.title||memory?.last_topic||'Tu próxima curiosidad';
- const suggestion=strongest?.subject?recommendFor(strongest.subject):'Prueba una misión corta y convierte una idea en práctica.';
- return `<section class="v2-home-strip">
+ return `<section class="v2-home-strip" aria-label="Resumen de hoy">
    <article><span>HOY</span><strong>${progress.minutes||0} min</strong><small>de estudio activo</small></article>
-   <article><span>PROGRESO</span><strong>${progress.xp||0} XP</strong><small>sin rankings ni comparaciones</small></article>
-   <article><span>CONTINÚA</span><strong>${esc(recentTitle)}</strong><small>retoma desde donde estabas</small></article>
-  </section>
-  <section class="v2-home-grid">
-   <article class="v2-home-feature">
-    <div><span class="eyebrow">PRUEBA ALGO HOY</span><h2>${esc(suggestion)}</h2><p>Allen adapta la práctica a lo que ya vienes explorando.</p><button data-page="Aventura">Empezar una misión</button></div>
-    <img src="/static/assets/allen-study.svg" alt="Allen estudiando">
-   </article>
-   <article class="v2-home-local">
-    <span class="eyebrow">LOCAL POR DISEÑO</span><h2>Tu aprendizaje puede quedarse en tu equipo.</h2><p>Perfiles, progreso, biblioteca y conversaciones se gestionan localmente según tus preferencias.</p><button data-page="Privacidad">Cómo cuidamos tus datos</button>
-   </article>
-  </section>
-  <section class="v2-path-panel"><div><span class="eyebrow">MÉTODO ALLEN</span><h2>Descubre → practica → comprueba → domina.</h2><p>No se trata solo de leer una respuesta. Cada paso busca que hagas algo con la idea.</p></div><div class="v2-path-steps"><span><b>1</b>Descubre</span><span><b>2</b>Practica</span><span><b>3</b>Comprueba</span><span><b>4</b>Domina</span></div></section>`;
+   <article><span>PROGRESO</span><strong>${progress.xp||0} XP</strong><small>sin rankings</small></article>
+   <article><span>CONTINÚA</span><strong>${esc(recentTitle)}</strong><small>retoma tu última sesión</small></article>
+  </section>`;
 }
 
 function recommendFor(subject){
