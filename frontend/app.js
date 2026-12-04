@@ -41,6 +41,7 @@ try{
 let state={profiles:[],settings:{},catalog:{},profile:rememberedProfile,page:'Inicio',model:null,license:null};
 let chat={messages:[],id:null,controller:null},quiz=null,pageEpoch=0;
 let lastActivity=Date.now();
+let pendingPrompt='';
 let navigationFocusPending=false;
 document.addEventListener('pointerdown',()=>lastActivity=Date.now());
 document.addEventListener('keydown',()=>lastActivity=Date.now());
@@ -216,9 +217,13 @@ async function home(){
  return homeSimple();
 }
 
-// Inicio simple: héroe naranja y cuatro actividades grandes.
+// Inicio: héroe hexagonal, libreta del día y cuatro actividades (según el HTML).
 async function homeSimple(){
  const name=profile().name||'';
+ let goal='';let stars=0;
+ try{goal=localStorage.getItem('allen-goal-'+state.profile)||'';}catch{}
+ try{stars=Number(localStorage.getItem('allen-stars-'+state.profile))||0;}catch{}
+ const steps=JSON.parse(localStorage.getItem('allen-steps-'+state.profile)||'[]');
  return `<div class="allen-home home-shell">
  <section class="ah-hero">
   <div class="ah-txt">
@@ -226,32 +231,66 @@ async function homeSimple(){
    <span class="ah-pill">¿Jugamos a aprender?</span>
    <form class="ah-ask" id="home-question"><label class="sr-only" for="home-input">Pregúntale algo a Allen</label><input id="home-input" maxlength="12000" placeholder="Pregúntale algo a Allen…"><button type="submit">¡Vamos!</button></form>
   </div>
-  <div class="ah-mascot" id="ah-mascot"><span class="ah-say" id="ah-say"></span><img src="/static/assets/home/allen-hero-nobg.png" alt="Allen, tu mono compañero"></div>
+  <div class="ah-mascot" id="ah-mascot"><span class="ah-say" id="ah-say"></span><img src="/static/assets/home/allen-hero-nobg.png" alt="Allen saludando"></div>
  </section>
- <section class="ah-acts" aria-label="Elige una actividad">
-  <a class="ah-act" href="#Aprender"><span class="ah-i1"><img src="/static/assets/home/act-aprender-nobg.png" alt=""></span><b>Aprender</b></a>
-  <a class="ah-act" href="#Practicar"><span class="ah-i2"><img src="/static/assets/home/act-practicar-nobg.png" alt=""></span><b>Practicar</b></a>
-  <a class="ah-act" href="#Tarjetas"><span class="ah-i3"><img src="/static/assets/home/act-tarjetas-nobg.png" alt=""></span><b>Tarjetas</b></a>
-  <a class="ah-act" href="#Biblioteca"><span class="ah-i4"><img src="/static/assets/home/act-biblioteca-nobg.png" alt=""></span><b>Biblioteca</b></a>
- </section>
+ <div class="ah-mid">
+  <section class="ah-note" aria-label="Mi libreta de hoy">
+   <div class="ah-rings" aria-hidden="true"></div>
+   <div class="ah-paper">
+    <h2>Mi libreta de hoy</h2>
+    <label class="ah-row" for="ah-goal-input"><span>Hoy quiero lograr:</span><input id="ah-goal-input" maxlength="120" value="${esc(goal)}" placeholder="repasar matemáticas"></label>
+    <p class="ah-sub">Mis 5 pasos. ¡Toca la estrella cuando lo logres!</p>
+    ${[1,2,3,4,5].map(i=>`<div class="ah-row ah-step"><button type="button" class="ah-star${i<=stars?' on':''}" data-star="${i}" aria-label="Paso ${i}" aria-pressed="${i<=stars}">★</button><input maxlength="120" data-step="${i}" aria-label="Paso ${i}" placeholder="Mi paso ${i}" value="${esc(steps[i-1]||'')}"></div>`).join('')}
+    <button type="button" class="ah-save" id="ah-goal-save">Guardar mi meta</button>
+   </div>
+   <img class="ah-peek" src="/static/assets/home/allen-sit-nobg.png" alt="">
+  </section>
+  <section class="ah-acts" aria-label="Elige una actividad">
+   <a class="ah-act" href="#Aprender"><span class="ah-i1"><img src="/static/assets/home/act-aprender-nobg.png" alt=""></span><b>Aprender</b></a>
+   <a class="ah-act" href="#Practicar"><span class="ah-i2"><img src="/static/assets/home/act-practicar-nobg.png" alt=""></span><b>Quiz</b></a>
+   <a class="ah-act" href="#Tarjetas"><span class="ah-i3"><img src="/static/assets/home/act-tarjetas-nobg.png" alt=""></span><b>Tarjetas</b></a>
+   <a class="ah-act" href="#Biblioteca"><span class="ah-i4"><img src="/static/assets/home/act-biblioteca-nobg.png" alt=""></span><b>Biblioteca</b></a>
+  </section>
+ </div>
  </div>`;
 }
 
 function bindHomeSimple(){
  const mascot=$('#ah-mascot'),say=$('#ah-say');
+ const hablar=t=>{if(!say)return;say.textContent=t;if(!mascot)return;mascot.classList.remove('ah-bounce');void mascot.offsetWidth;mascot.classList.add('ah-bounce');};
  if(mascot&&say){
   const frases=['¡Hola! Soy Allen 🐵','¡Qué bueno verte!','¿Aprendemos algo?','¡Tú puedes!'];let k=0;
-  const hablar=t=>{say.textContent=t;mascot.classList.remove('ah-bounce');void mascot.offsetWidth;mascot.classList.add('ah-bounce');};
   mascot.querySelector('img').onclick=()=>hablar(frases[k++%frases.length]);
  }
  const ask=$('#home-question');
  if(ask)ask.onsubmit=e=>{
   e.preventDefault();
   const value=$('#home-input').value.trim();
-  if(!value){if(say)say.textContent='¡Escríbeme algo!';return;}
-  if(say)say.textContent='¡Buena pregunta! Pensemos juntos…';
+  if(!value){hablar('¡Escríbeme algo!');return;}
+  hablar('¡Buena pregunta! Pensemos juntos…');
   pendingPrompt=value;go('Preguntar');
  };
+ const goal=$('#ah-goal-input');
+ const save=$('#ah-goal-save');
+ const steps=[...content.querySelectorAll('[data-step]')];
+ if(save)save.onclick=()=>{
+  try{
+   localStorage.setItem('allen-goal-'+state.profile,goal.value.trim());
+   localStorage.setItem('allen-steps-'+state.profile,JSON.stringify(steps.map(i=>i.value.trim())));
+  }catch{}
+  hablar(goal.value.trim()?'¡Meta guardada! Vamos por ella 💪':'¿Qué quieres lograr hoy?');
+ };
+ content.querySelectorAll('.ah-star').forEach(button=>button.onclick=()=>{
+  const value=Number(button.dataset.star);
+  let current=0;try{current=Number(localStorage.getItem('allen-stars-'+state.profile))||0;}catch{}
+  current=value<=current?value-1:value;
+  try{localStorage.setItem('allen-stars-'+state.profile,String(current));}catch{}
+  content.querySelectorAll('.ah-star').forEach(other=>{
+   const on=Number(other.dataset.star)<=current;
+   other.classList.toggle('on',on);other.setAttribute('aria-pressed',String(on));
+  });
+  hablar(current===5?'¡Lo lograste todo! 🎉':current?`¡Muy bien! ${current} de 5`:'¡Sigamos!');
+ });
 }
 
 async function homeDetailed(){
