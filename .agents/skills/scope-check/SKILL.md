@@ -29,7 +29,7 @@ Sale con **0** si todo está dentro del alcance y con **1** listando cada archiv
 
 | Perfil | Rutas permitidas |
 | --- | --- |
-| `design` (defecto) | `android/web/`, `android/app/src/main/res/`, `.agents/`, `AGENTS.md`, `android/AGENTS.md` |
+| `design` (defecto) | `frontend/`, `backend/`, `.agents/`, `AGENTS.md` |
 
 Una ruta que termina en `/` permite todo lo que hay debajo; si no, debe coincidir exactamente.
 `--allow RUTA...` añade rutas al perfil para una tarea concreta (solo si la tarea las pide

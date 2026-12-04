@@ -212,12 +212,6 @@ body{min-width:1024px}
 .sidebar-allen img{width:58px;height:52px;object-fit:cover;border-radius:12px}
 .sidebar-allen div{display:grid;gap:2px}.sidebar-allen small{font-size:11px;color:var(--v2-muted)}
 .continuity-welcome .welcome-art img{width:100%;max-height:310px;object-fit:cover;border-radius:24px}
-.continuity-card,.recommendation-card{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:center;margin:20px 0;padding:24px;border:1px solid var(--v2-line);border-radius:28px;background:#fff;box-shadow:var(--v2-shadow)}
-.continuity-card.primary-continuity{background:linear-gradient(140deg,#fff3df,#fffdf8);border-color:#e1bb91}
-.continuity-card img,.recommendation-card img{width:100%;height:170px;object-fit:cover;border-radius:20px}
-.continuity-card h2,.recommendation-card h2{font-size:28px;margin:.3rem 0}
-.continuity-card p,.recommendation-card p{color:var(--v2-muted)}
-.recommendation-card{background:linear-gradient(145deg,#eef5f1,#fff)}
 .continuity-progress{height:12px;margin:14px 0 22px;border-radius:999px;background:#efe2d2;overflow:hidden}
 .continuity-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--v2-orange),var(--v2-gold));transition:width .25s ease}
 .persistent-adventure{margin-top:24px}
@@ -245,7 +239,7 @@ body{min-width:1024px}
 .mastery-track{height:9px;background:#eee0cf;border-radius:999px;overflow:hidden}
 .mastery-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--v2-orange),var(--v2-green));transition:width var(--transition-ui)}
 .button-like{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid var(--v2-line);border-radius:12px;background:#fff;cursor:pointer;font-weight:700}
-.module-card,.continuity-card,.recommendation-card,.v2-mission-card,.v2-library-card{transition:transform var(--transition-fast),box-shadow var(--transition-fast),border-color var(--transition-fast)}
+.module-card,.v2-mission-card,.v2-library-card{transition:transform var(--transition-fast),box-shadow var(--transition-fast),border-color var(--transition-fast)}
 @media(prefers-reduced-motion:reduce){.mastery-track i{transition:none!important}}
 
 .brand-mascot{width:48px;height:48px;object-fit:contain;flex:0 0 auto}
@@ -407,12 +401,6 @@ body[data-workspace-mode="teacher"] [data-nav-mode="student"]{display:none}
 body[data-workspace-mode="teacher"] .sidebar-allen strong::after{content:" · Profesor"}
 body[data-workspace-mode="teacher"] .sidebar{background:linear-gradient(180deg,#fffdf8,#f5eee4)}
 
-.v3-home-hero{min-height:290px;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr)}
-.v3-home-hero h1{font-size:clamp(42px,5vw,66px);letter-spacing:-.04em;line-height:1.02;margin:.35rem 0 .7rem}
-.v3-home-hero .welcome-copy>p{max-width:680px;font-size:18px}
-.v3-home-hero .home-question{max-width:720px}
-.v3-home-hero .welcome-art{display:flex;align-items:center;justify-content:center}
-.v3-home-hero .welcome-art img{max-height:255px!important;object-fit:contain!important;background:transparent}
 
 .v3-focus-card{grid-template-columns:210px minmax(0,1fr);padding:22px 26px}
 .v3-focus-card img{height:145px;object-fit:contain;background:#fbf4e9}
@@ -554,7 +542,7 @@ html[data-theme="dark"] body,html[data-theme="dark"] .workspace{background:#1114
 html[data-theme="dark"] .workspace{background:radial-gradient(circle at 90% 8%,rgba(209,122,66,.06),transparent 28rem),radial-gradient(circle at 12% 64%,rgba(85,121,111,.07),transparent 28rem),#111411}
 html[data-theme="dark"] .sidebar{background:linear-gradient(180deg,#171a18,#131613);border-right-color:var(--v3-border)}
 html[data-theme="dark"] .topbar{background:rgba(17,20,17,.9);border-bottom-color:var(--v3-border)}
-html[data-theme="dark"] .panel,html[data-theme="dark"] .module-card,html[data-theme="dark"] .student-course-card,html[data-theme="dark"] .teacher-course-card,html[data-theme="dark"] .continuity-card,html[data-theme="dark"] .recommendation-card,html[data-theme="dark"] .learning-journey{background:var(--v3-surface);color:var(--v3-text)}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .module-card,html[data-theme="dark"] .student-course-card,html[data-theme="dark"] .teacher-course-card,html[data-theme="dark"] .learning-journey{background:var(--v3-surface);color:var(--v3-text)}
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#121512;color:var(--v3-text);border-color:var(--v3-border)}
 html[data-theme="dark"] .icon-action,html[data-theme="dark"] .workspace-mode button.active{background:#20241f;color:var(--v3-text)}
 html[data-theme="dark"] .welcome,html[data-theme="dark"] .v4-progress-hero{background:linear-gradient(135deg,#191d19,#222119)}
@@ -610,7 +598,7 @@ html[data-theme="dark"] .skeleton-grid i{background:linear-gradient(90deg,#20242
 
 /* overflow containment */
 html,body{max-width:100%;overflow-x:clip}
-.layout,.workspace,main,.topbar,.top-actions,.welcome,.panel,.v3-home-hero,.v4-progress-grid{min-width:0;max-width:100%}
+.layout,.workspace,main,.topbar,.top-actions,.welcome,.panel,.v4-progress-grid{min-width:0;max-width:100%}
 .top-actions>*{min-width:0}
 
 /* remove legacy desktop-only floor */

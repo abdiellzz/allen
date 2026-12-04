@@ -21,11 +21,10 @@ Este directorio es la fuente oficial de documentación del proyecto.
 - [Auditoría de seguridad 2026-10-08](SECURITY_AUDIT_2026-10-08.md)
 - [Auditoría de ciberseguridad 2026-10-07](SECURITY_AUDIT_2026-10-07.md)
 - [Segunda auditoría técnica 2026-10-08](SECURITY_AUDIT_RECHECK_2026-10-08.md)
-- [Auditoría de seguridad de la APK 2026-10-11](SECURITY_AUDIT_APK_2026-10-11.md)
 - [Cacería de bugs 2026-10-11](BUG_HUNT_2026-10-11.md)
 - [Guía de desarrollo](DEVELOPMENT.md)
 - [Proceso de release](RELEASE_PROCESS.md)
-- [Landing pública](WEB_LANDING.md)
+- [Investigación y rediseño de interfaces](UI_REDESIGN_RESEARCH.md)
 - [Teacher Studio](TEACHER_STUDIO.md)
 - [Learning Intelligence](LEARNING_INTELLIGENCE.md)
 - [Reliability Core](RELIABILITY_CORE.md)
@@ -48,7 +47,6 @@ Si dos documentos parecen contradecirse, usa este orden:
 4. guías temáticas;
 5. documentos históricos de releases anteriores.
 
-## Evolución móvil experimental
+## Alcance de plataforma
 
-- [PWA móvil: arquitectura, ejecución y límites](MOBILE.md)
-- [Verificación de la experiencia móvil](MOBILE_VERIFICATION.md)
+ALLEN se distribuye únicamente como aplicación web de escritorio. El repositorio contiene solo la herramienta funcional.

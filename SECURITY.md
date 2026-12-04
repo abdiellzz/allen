@@ -90,34 +90,13 @@ Los backups externos quedan bajo responsabilidad de quien los exporta.
 
 No subas backups reales al repositorio ni los uses como fixtures de pruebas.
 
-## Landing Vercel
+## Superficie web local
 
-`public/` es estática.
+El repositorio no contiene un sitio web público ni configuración de despliegue estático.
 
-`vercel.json` publica únicamente esa superficie y añade cabeceras defensivas.
-
-La landing no debe contener:
-
-- claves;
-- tokens;
-- SQLite;
-- endpoints privados;
-- datos reales.
-
-## APK de Android
-
-La APK la usan niños. Controles (detalle en `android/README.md` y
-`docs/SECURITY_AUDIT_APK_2026-10-11.md`):
-
-- sin Internet; solo los permisos de los recordatorios locales opcionales (notificaciones, que se
-  piden al activarlos, y reprogramarlos al reiniciar);
-- solo se publica como release **no depurable**, firmada con la clave de ALLEN (rotación v3 desde la
-  clave de depuración usada hasta 1.2.4-android-demo); `android/sign_release.py` lo verifica;
-- la clave de release, su contraseña y la línea de rotación viven fuera del repositorio;
-- el APK solo contiene la experiencia móvil: ni Python, ni backend, ni interfaz de escritorio;
-- CSP estricta dentro del APK y WebView limitada a sus propios assets;
-- sin copia en la nube ni transferencia entre dispositivos;
-- CI compila la release y verifica el APK publicado.
+FastAPI sirve exclusivamente la aplicación funcional desde `frontend/`, en `127.0.0.1:8787`.
+No hay una copia pública de la interfaz, páginas legales externas ni recursos que puedan
+desplegarse por separado. Las cabeceras defensivas y la CSP se aplican desde el servidor local.
 
 ## Dependencias
 

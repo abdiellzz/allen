@@ -4,25 +4,7 @@
 
 Release estable: **1.2.4**
 
-ALLEN combina aprendizaje guiado, quizzes, tarjetas, planes de estudio, cursos creados por docentes, progreso local, backups, recuperación y una IA local opcional. La aplicación principal funciona en el dispositivo y no requiere una cuenta cloud.
-
-## Primera experiencia móvil (experimental)
-
-Inicio educativo único, menú desplegable compacto y logo original:
-[guía de la UI actual](docs/UI_SINGLE_HOME.md).
-
-La rama de evolución móvil incorpora una **PWA instalable** en `public/mobile/`:
-seis cursos (fracciones, lectura, inglés, Python, ciencias y seguridad digital), diagnóstico, práctica guiada,
-repaso de errores, tutor estructurado y progreso offline por perfil. No es un APK.
-Desde el servidor ALLEN se puede conectar opcionalmente su IA local; la versión
-estática funciona con ayuda preparada. Los pagos están pospuestos.
-
-Ejecutar `python -m http.server 8081 --bind 127.0.0.1 --directory public` y abrir
-`http://localhost:8081/mobile/`. Esperar que el curso esté guardado antes de desconectar.
-Para Android se requiere servir la PWA por HTTPS.
-
-Consulta [Arquitectura, uso y límites de la PWA](docs/MOBILE.md).
-La aplicación de escritorio y sus licencias continúan funcionando por separado.
+ALLEN combina aprendizaje guiado, quizzes, tarjetas, planes de estudio, cursos creados por docentes, progreso local, backups, recuperación y una IA local opcional. La aplicación principal funciona en el dispositivo y no requiere una cuenta cloud. Hay una única interfaz: la aplicación web de escritorio para Windows.
 
 ## Qué contiene este repositorio
 
@@ -32,9 +14,7 @@ La aplicación de escritorio y sus licencias continúan funcionando por separado
 | `frontend/` | Interfaz local de ALLEN |
 | `data/library/` | Biblioteca incluida |
 | `distribution/` | Build Windows, instalador, Portable y eliminador |
-| `android/` | App Android de demostración (APK) |
 | `tools/` | Herramientas administrativas como License Manager |
-| `public/` | Landing estática publicada por Vercel |
 | `tests/` | Pruebas Python, E2E y JavaScript |
 | `docs/` | Documentación oficial |
 
@@ -51,34 +31,6 @@ También existe un Portable:
 **Ninguno requiere Python instalado.**
 
 Consulta [Instalación y primera ejecución](docs/INSTALLATION.md).
-
-## ALLEN en Android (demo)
-
-**[Descargar ALLEN-demo-android.apk](https://github.com/abdiellzz/allen/raw/main/android/release/ALLEN-demo-android.apk)** (26 MB · Android 8.0 o superior)
-
-Versión publicada: **1.2.4-android-demo** (2026-10-10, versión interna 2).
-
-Novedades de esta versión:
-
-- La app abre la nueva experiencia educativa: seis cursos con diagnóstico, práctica guiada,
-  tarjetas de repaso, tutor con explicaciones preparadas y progreso por perfil.
-- Recorrido guiado al crear un perfil, adaptado a lo elegido («Reforzar lo que aprendo en la
-  escuela» o «Aprender algo nuevo por mi cuenta»). Se puede saltar y repetir desde
-  **Perfiles → Recorrido por ALLEN**.
-- **Perfiles → Actualizar ALLEN** muestra la versión instalada y abre la descarga del APK más
-  reciente. Instálalo encima de la versión anterior: los datos se conservan.
-
-El enlace funciona con una sesión de GitHub que tenga acceso a este repositorio.
-
-1. Descarga el APK en el teléfono, o en el PC y pásalo al teléfono por cable, Drive o WhatsApp.
-2. Abre el archivo desde **Descargas** o **Archivos**.
-3. Si Android avisa que no permite instalar apps desconocidas, pulsa **Configuración** y activa **Permitir de esta fuente**. Vuelve atrás.
-4. Pulsa **Instalar**. Si Play Protect avisa que la app no es conocida, elige **Más detalles → Instalar de todas formas**.
-5. Abre **ALLEN** y crea tu perfil.
-
-Es una demo: funciona sin Internet y guarda los datos en el teléfono, pero el chat con IA generativa responde en modo demo y no pide licencia. Desinstalar la app borra sus datos.
-
-Consulta [ALLEN para Android](android/README.md).
 
 ## Licencia offline
 
@@ -182,17 +134,11 @@ No subas bases SQLite, modelos, secretos, licencias emitidas o información real
 
 Consulta [Seguridad](SECURITY.md).
 
-## Landing pública
+## Una sola aplicación
 
-`public/` es una página estática independiente desplegable en Vercel.
-
-No contiene ni publica:
-
-- FastAPI;
-- SQLite;
-- la IA local;
-- datos de usuarios;
-- la clave privada de licencias.
+El repositorio contiene únicamente la herramienta funcional ALLEN. No incluye sitio web público,
+landing, PWA, versión para celular ni despliegue en Vercel: la interfaz se sirve localmente desde
+FastAPI y todos los datos permanecen en el dispositivo.
 
 ## Documentación
 
@@ -223,5 +169,3 @@ El código fuente puede ejecutarse en Linux para desarrollo, pero la distribuci�
 ---
 
 ALLEN · aprendizaje local, privado y diseñado para seguir funcionando sin depender de una nube.
-
-La APK de Android abre esta interfaz. Ver [integración y pruebas](docs/MOBILE_ANDROID_INTEGRATION.md).

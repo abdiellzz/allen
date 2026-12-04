@@ -123,6 +123,9 @@ body.allen-shell .eyebrow{color:#C24A00}
 @keyframes flo{50%{translate:10px -22px}}
 .allen-comet{position:absolute;left:-8%;width:130px;height:4px;border-radius:4px;rotate:30deg;opacity:0;
   background:linear-gradient(90deg,transparent,var(--c));animation:com 12s ease-in infinite}
+.allen-comet.c1{top:4%;--c:#FFD23F;animation-delay:0s}
+.allen-comet.c2{top:22%;--c:#6FD3C1;animation-delay:-4s}
+.allen-comet.c3{top:10%;--c:#FF9E8A;animation-delay:-8s}
 .allen-comet::after{content:"";position:absolute;right:-2px;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 @keyframes com{0%{translate:0 0;opacity:0}2%{opacity:1}16%{translate:80vw 46vw;opacity:0}100%{translate:80vw 46vw;opacity:0}}
 .allen-wave{position:absolute;left:0;bottom:0;width:100%;height:110px}

@@ -13,7 +13,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
-import httpx
 from fastapi import FastAPI, HTTPException, Request, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
@@ -30,12 +29,11 @@ from .prompts import declared_name, topic_title
 from .conversation import prepare, advance, guard_action
 from .study_planner import build_plan, cornell_guide, study_guide
 from .learning_events import record_event
-from .learning_engine import recommend_next_action
 from .recommendations import build_recommendation
 from .backup import export_backup, validate_backup, restore_backup, MAX_BACKUP_BYTES
 from .backup_crypto import encrypt_backup,decrypt_backup
 from .course_builder import decode_source, build_course, course_pack, validate_course_structure
-from .curriculum_graph import build_graph, persist_graph, prerequisite_chain
+from .curriculum_graph import build_graph, persist_graph
 from .course_quality import evaluate_course, publication_allowed
 from .question_bank import sync_course_questions, stats_for_course
 from .learning_intelligence import mastery_evidence, due_reviews, diagnostic_questions, score_diagnostic, recommended_start
@@ -1286,6 +1284,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
 
     @app.get('/api/conversations/{cid}')
     def conversation(cid:int,profile_id:int=1):
+        user(profile_id)
         db.prune()
         row=db.one('SELECT * FROM conversations WHERE id=? AND user_id=?',(cid,profile_id))
         if not row:
@@ -1297,6 +1296,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
 
     @app.delete('/api/conversations/{cid}')
     def delete_conversation(cid:int,profile_id:int=1):
+        user(profile_id)
         db.execute('DELETE FROM conversations WHERE id=? AND user_id=?',(cid,profile_id))
         return {'ok':True}
 
@@ -1534,6 +1534,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
 
     @app.delete('/api/flashcards/{cid}')
     def delete_card(cid:int,profile_id:int=1):
+        user(profile_id)
         db.execute('DELETE FROM flashcards WHERE id=? AND user_id=?',(cid,profile_id))
         return {'ok':True}
 

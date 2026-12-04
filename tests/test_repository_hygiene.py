@@ -35,7 +35,6 @@ def test_required_documentation_exists():
         "docs/OPERATIONS.md",
         "docs/TROUBLESHOOTING.md",
         "docs/RELEASE_PROCESS.md",
-        "docs/WEB_LANDING.md",
         "SECURITY.md",
         "CONTRIBUTING.md",
     ]
@@ -56,10 +55,10 @@ def test_current_docs_do_not_reference_removed_launchers():
             assert name not in text, f"{path.relative_to(ROOT)} references removed {name}"
 
 
-def test_public_and_local_app_are_separate():
-    assert (ROOT / "public" / "index.html").is_file()
+def test_only_the_functional_desktop_application_remains():
     assert (ROOT / "frontend" / "index.html").is_file()
-    assert (ROOT / "vercel.json").is_file()
+    for relative in ("public", "vercel.json", ".vercelignore", "android", "docs/WEB_LANDING.md"):
+        assert not (ROOT / relative).exists(), f"removed surface returned: {relative}"
 
 
 def test_source_tree_contains_no_private_key_material():

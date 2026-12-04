@@ -79,19 +79,10 @@ ALLEN + clave pública
 
 La clave privada nunca pertenece al producto distribuido.
 
-## Aplicación vs landing pública
+## Única superficie: aplicación local
 
-Son dos superficies distintas:
-
-### Aplicación
-`backend/` + `frontend/`
-
-Corre localmente en `127.0.0.1`.
-
-### Landing
-`public/` + `vercel.json`
-
-Es contenido estático para Vercel. No expone SQLite, FastAPI ni la IA local.
+`backend/` + `frontend/` forman la herramienta funcional. FastAPI sirve la interfaz en
+`127.0.0.1:8787`; no existe una landing, un sitio público ni un despliegue estático separado.
 
 ## Distribución
 

@@ -1,11 +1,10 @@
-import {actions,actionBar,welcome,memoryForm,homeLearning,savedPage,studyControls,bindStudy,resetStudy} from './components/learning.js';
+import {actions,actionBar,welcome,memoryForm,savedPage,studyControls,bindStudy,resetStudy} from './components/learning.js';
 import {icon,AllenMascot,AllenLoader,FeatureCard,EmptyState} from './components/ui.js';
 import {api,setToken,streamChat} from './services.js';
 import {escapeHTML as esc,markdown} from './components/markdown.js';
-import {adventurePage,bindAdventure,homeV2Extras,chatV2Bar,chatActionText,achievementPanel,libraryVisual,studyMethodPage} from './components/v2.js';
+import {adventurePage,bindAdventure,chatV2Bar,chatActionText,achievementPanel,libraryVisual,studyMethodPage} from './components/v2.js';
 import {planAllenPage,bindPlanAllen} from './components/study-session.js';
 import {adventureContinuityPage,bindAdventureContinuity} from './components/adventure-session.js';
-import {continuityPanel,recommendationPanel,masteryPanel,reviewPanel,detectExamIntent} from './components/continuity.js';
 import {teacherStudioPage,bindTeacherStudio,coursesPage,bindCourses} from './components/course-studio.js';
 import {allenGuide} from './components/allen-guide.js';
 
@@ -115,7 +114,7 @@ function licenseGate(status){
 
 function options(values,selected){return values.map(v=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(v)}</option>`).join('');}
 function field(label,id,values,selected){return `<label>${label}<select id="${id}">${options(values,selected)}</select></label>`;}
-function heading(title,sub){return `<div class="page-heading"><div><div class="eyebrow">TU ESPACIO PARA CRECER</div><h1>${title}</h1><p class="muted">${sub}</p></div><span class="pill ai-state ${state.model?.connected?'green':''}">${esc(state.model?.connected?'IA LOCAL ACTIVA':state.model?'IA local sin conectar':'Comprobando IA…')}</span></div>`;}
+function heading(title,sub){return `<div class="page-heading"><div><div class="eyebrow">TU ESPACIO PARA CRECER</div><h1 tabindex="-1">${title}</h1><p class="muted">${sub}</p></div><span class="pill ai-state ${state.model?.connected?'green':''}">${esc(state.model?.connected?'IA LOCAL ACTIVA':state.model?'IA local sin conectar':'Comprobando IA…')}</span></div>`;}
 const iconSVG=icon;
 function stats(p){return `<div class="stats">${[['flame',p.streak,'días de racha'],['sparkles',p.xp,'XP de curiosidad'],['book-open',p.lessons,'ejercicios completados'],['target',p.quizzes,'quizzes completados']].map(([icon,v,label])=>`<div class="stat"><span class="stat-icon">${iconSVG(icon)}</span><div><b>${v}</b><small>${label}</small></div></div>`).join('')}</div>`;}
 function applyAppearance(){document.documentElement.classList.toggle('large',state.settings.font_size==='grande');document.documentElement.classList.toggle('xlarge',state.settings.font_size==='muy grande');document.documentElement.classList.toggle('contrast',state.settings.high_contrast);}
@@ -185,13 +184,24 @@ document.addEventListener('click',e=>{const button=e.target.closest('[data-page]
 $('.skip').onclick=e=>{e.preventDefault();content.focus();content.scrollIntoView();};
 $('#profile-select').addEventListener('change',async e=>{chat.controller?.abort();state.profile=Number(e.target.value);resetStudy();updateProfiles();chat={messages:[],id:null,controller:null};quiz=null;await render();});
 function go(page){if(state.page===page){navigationFocusPending=true;render();return;}location.hash=encodeURIComponent(page);}
-addEventListener('hashchange',()=>{chat.controller?.abort();state.page=decodeURIComponent(location.hash.slice(1))||'Inicio';navigationFocusPending=true;render();});
+addEventListener('hashchange',()=>{chat.controller?.abort();state.page=decodeURIComponent(location.hash.slice(1))||'Inicio';navigationFocusPending=true;guarded(()=>render());});
 
 function focusPageHeading(){
  const target=content.querySelector('h1');
  if(target){if(!target.hasAttribute('tabindex'))target.tabIndex=-1;target.focus({preventScroll:true});}
  else content.focus({preventScroll:true});
 }
+// Detecta si la pregunta del inicio es en realidad "quiero preparar un examen".
+function detectExamIntent(text){
+ const q=String(text||'').toLowerCase();
+ const hit=['examen','parcial','prueba','evaluación','evaluacion','estudiar para'].some(term=>q.includes(term));
+ if(!hit)return null;
+ const subjects=['matemáticas','matematicas','redes','ciberseguridad','programación','programacion','python','inglés','ingles','ciencias','ia'];
+ const subject=subjects.find(item=>q.includes(item))||'';
+ // El plan espera las claves exactas con las que rellena su formulario.
+ return {subject,goal:'Prepararme para examen',topics:[String(text||'').slice(0,400)]};
+}
+
 async function render(){
  const pageTitle=state.page==='Inicio'?'Inicio':state.page;
  document.title=`${pageTitle} · ALLEN`;
@@ -200,30 +210,27 @@ async function render(){
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page));
  content.setAttribute('aria-busy','true');content.innerHTML=AllenLoader('Preparando tu espacio…');
  try{
-  const pages={Guardado:()=>api('/saved?profile_id='+state.profile).then(savedPage),Inicio:home,Aprender:learnPage,Cursos:coursesPage,'Teacher Studio':teacherStudioPage,'Método Allen':studyMethodPage,'Plan Allen':()=>planAllenPage(profile().level),Practicar:practicePage,Aventura:()=>adventureContinuityPage(api,state.profile),Perfil:profilePage,Quiz:quizPage,Matemáticas:quizPage,Biblioteca:libraryPage,Tarjetas:cardsPage,Progreso:progressPage,Docente:progressPage,Configuración:settingsPage,Privacidad:privacyPage};
+  const pages={Guardado:()=>api('/saved?profile_id='+state.profile).then(savedPage),Inicio:homeSimple,Aprender:learnPage,Cursos:coursesPage,'Teacher Studio':teacherStudioPage,'Método Allen':()=>studyMethodPage(),'Plan Allen':()=>planAllenPage(profile().level),Practicar:practicePage,Aventura:()=>adventureContinuityPage(api,state.profile),Perfil:profilePage,Quiz:quizPage,Matemáticas:quizPage,Biblioteca:libraryPage,Tarjetas:cardsPage,Progreso:progressPage,Docente:progressPage,Configuración:settingsPage,Privacidad:privacyPage};
   const html=await (pages[state.page]||chatPage)();if(epoch!==pageEpoch)return;
   content.innerHTML=html;content.setAttribute('aria-busy','false');applyDynamicStyles(content);
   if(state.page==='Configuración')$('#profile-form')?.parentElement.remove();
   if(state.page==='Perfil'){const avatars=$('#profile-avatar');[...avatars.options].forEach((o,i)=>o.textContent=['Allen naranja','Allen ámbar','Allen crema','Allen verde','Allen violeta'][i]);}
-  const group=['Quiz','Matemáticas','Tarjetas'].includes(state.page)?'Practicar':['Tutor','Explicar','Resumir','Aprende IA','Futuro','Idiomas','Programación'].includes(state.page)?'Aprender':state.page;
+  const group=['Quiz','Matemáticas','Tarjetas'].includes(state.page)?'Practicar':['Tutor','Explicar','Resumir','Aprende IA','Futuro','Idiomas','Programación'].includes(state.page)?'Aprender':state.page==='Método Allen'?'Aprender':state.page;
   document.querySelectorAll('#nav [data-page]').forEach(b=>{const on=b.dataset.page===group;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   window.scrollTo({top:0,behavior:'instant'});
-  const binds={Guardado:bindSaved,Inicio:bindHomeSimple,Aprender:bindLearn,Cursos:()=>bindCourses(content,{api,profileId:state.profile,toast,go}),'Teacher Studio':()=>bindTeacherStudio(content,{api,profileId:state.profile,toast}),'Plan Allen':()=>bindPlanAllen(content,{api,profileId:state.profile,profile:profile(),go,toast}),Practicar:bindHome,Aventura:()=>bindAdventureContinuity(content,state.profile,{api,toast,refresh:()=>render()}),Perfil:bindProfile,Quiz:bindQuiz,Matemáticas:bindQuiz,Biblioteca:bindLibrary,Tarjetas:bindCards,Progreso:bindProgress,Docente:bindProgress,Configuración:bindSettings,Privacidad:bindPrivacy};
+  const binds={'Método Allen':()=>{},Guardado:bindSaved,Inicio:bindHomeSimple,Aprender:bindLearn,Cursos:()=>bindCourses(content,{api,profileId:state.profile,toast,go}),'Teacher Studio':()=>bindTeacherStudio(content,{api,profileId:state.profile,toast}),'Plan Allen':()=>bindPlanAllen(content,{api,profileId:state.profile,profile:profile(),go,toast}),Practicar:()=>{},Aventura:()=>bindAdventureContinuity(content,state.profile,{api,toast,refresh:()=>render()}),Perfil:bindProfile,Quiz:bindQuiz,Matemáticas:bindQuiz,Biblioteca:bindLibrary,Tarjetas:bindCards,Progreso:bindProgress,Docente:bindProgress,Configuración:bindSettings,Privacidad:bindPrivacy};
   await (binds[state.page]||bindChat)();
   if(epoch===pageEpoch&&navigationFocusPending){navigationFocusPending=false;focusPageHeading();}
- }catch(error){if(epoch===pageEpoch){navigationFocusPending=false;content.setAttribute('aria-busy','false');content.innerHTML=`<section class="panel global-error" role="alert">${AllenMascot('error')}<div><span class="eyebrow">ALGO NO CARGÓ BIEN</span><h1>Volvamos a intentarlo</h1><p>No pudimos preparar esta página. Tus datos locales no se borraron.</p><div class="row"><button class="primary" id="retry-page">Reintentar</button><button data-page="Inicio">Volver al inicio</button></div><details><summary>Ver detalles técnicos</summary><p>${esc(error.message)}</p></details></div></section>`;$('#retry-page')?.addEventListener('click',()=>render());}}
+ }catch(error){if(window.__allenDebug)console.error('[render]',state.page,error);
+ if(epoch===pageEpoch){navigationFocusPending=false;content.setAttribute('aria-busy','false');content.innerHTML=`<section class="panel global-error" role="alert">${AllenMascot('error')}<div><span class="eyebrow">ALGO NO CARGÓ BIEN</span><h1>Volvamos a intentarlo</h1><p>No pudimos preparar esta página. Tus datos locales no se borraron.</p><div class="row"><button class="primary" id="retry-page">Reintentar</button><button data-page="Inicio">Volver al inicio</button></div><details><summary>Ver detalles técnicos</summary><p>${esc(error.message)}</p></details></div></section>`;$('#retry-page')?.addEventListener('click',()=>render());}}
 }
-async function home(){
- return homeSimple();
-}
-
 // Inicio: héroe hexagonal, libreta del día y cuatro actividades (según el HTML).
 async function homeSimple(){
  const name=profile().name||'';
  let goal='';let stars=0;
  try{goal=localStorage.getItem('allen-goal-'+state.profile)||'';}catch{}
  try{stars=Number(localStorage.getItem('allen-stars-'+state.profile))||0;}catch{}
- const steps=JSON.parse(localStorage.getItem('allen-steps-'+state.profile)||'[]');
+ let steps=[];try{steps=JSON.parse(localStorage.getItem('allen-steps-'+state.profile)||'[]')||[];}catch{}
  return `<div class="allen-home home-shell">
  <section class="ah-hero">
   <div class="ah-txt">
@@ -267,6 +274,8 @@ function bindHomeSimple(){
   e.preventDefault();
   const value=$('#home-input').value.trim();
   if(!value){hablar('¡Escríbeme algo!');return;}
+  const exam=detectExamIntent(value);
+  if(exam){try{sessionStorage.setItem('allen-plan-prefill',JSON.stringify(exam));}catch{}hablar('¡Vamos a organizar ese examen!');go('Plan Allen');return;}
   hablar('¡Buena pregunta! Pensemos juntos…');
   pendingPrompt=value;go('Preguntar');
  };
@@ -293,35 +302,6 @@ function bindHomeSimple(){
  });
 }
 
-async function homeDetailed(){
- const [rows,memory,progress,continuityData]=await Promise.all([api('/conversations?profile_id='+state.profile),api('/memory?profile_id='+state.profile),api('/progress?profile_id='+state.profile),api('/continuity?profile_id='+state.profile)]);
- const continuity=continuityPanel(continuityData),recommendation=recommendationPanel(continuityData),reviews=reviewPanel(continuityData),mastery=masteryPanel(continuityData);
- const activity=continuityData?.current_activity;
- const next=activity?.activity_type==='course'?['Cursos','Continuar mi curso']:continuityData?.adventure?['Aventura','Continuar aventura']:continuityData?.study_session||continuityData?.study_plan?['Plan Allen','Continuar mi plan']:['Aprender','Elegir qué aprender'];
- return `<section class="welcome continuity-welcome v3-home-hero">
-  <div class="welcome-copy">
-   <span class="eyebrow">TU ESPACIO DE APRENDIZAJE</span>
-   <h1>Hola, ${esc(profile().name)}.</h1>
-   <h2 class="sr-only">¿Qué quieres descubrir hoy?</h2>
-   <p>Un siguiente paso claro, práctica con sentido y todo tu progreso en este dispositivo.</p>
-   <div class="home-hero-actions"><button class="primary" data-page="${next[0]}">${next[1]} ${icon('arrow-right',18)}</button><button data-page="Practicar">Práctica rápida</button></div>
-   <form id="home-question" class="home-question"><label class="sr-only" for="home-input">Pregunta para Allen</label><input id="home-input" required maxlength="12000" placeholder="O pregúntale algo a Allen…"><button class="primary" aria-label="Enviar pregunta">${icon('arrow-right')}</button></form>
-   <span class="privacy-caption">${icon('shield-check',16)} Privado por diseño · sin rankings ni telemetría</span>
-  </div>
-  <div class="welcome-art"><img src="/static/assets/allen-user-logo.png" alt="Allen te da la bienvenida"></div>
- </section>
- <div class="home-dashboard">
-  <div class="home-main">${continuity}${recommendation}${reviews}</div>
-  <aside class="home-rail" aria-label="Resumen de hoy">${homeV2Extras({progress,memory,recent:rows})}${homeLearning(rows,memory)}</aside>
- </div>
- ${mastery}
- <section class="quick-section"><div class="section-head"><div><span class="eyebrow">EXPLORA A TU RITMO</span><h2>¿Qué te gustaría hacer?</h2></div></div>
- <div class="cards-grid four">${FeatureCard('Cursos','library','Mis cursos','Sigue una ruta completa creada desde material docente.')}${FeatureCard('Aprender','book-open','Aprender','Descubre un tema con ejemplos sencillos.')}${FeatureCard('Practicar','target','Practicar','Prueba lo que sabes. Cada intento cuenta.')}${FeatureCard('Preguntar','message-circle','Preguntar','No hay preguntas demasiado pequeñas.')}</div></section>
- <details class="explore"><summary>Más formas de aprender</summary><div class="cards-grid">${FeatureCard('Método Allen','sparkles','Método Allen','Aprende a estudiar con técnicas que Allen aplica contigo.')}${FeatureCard('Plan Allen','calendar','Plan Allen','Organiza un examen o meta en sesiones cortas y activas.')}${FeatureCard('Tarjetas','layers','Tarjetas','Recuerda más, un poquito cada día.')}${FeatureCard('Biblioteca','library','Tu biblioteca','Lecturas y apuntes siempre contigo.')}${FeatureCard('Futuro','compass','Mi futuro','Explora tus intereses y posibilidades.')}${FeatureCard('Aprende IA','sparkles','Aprende IA','Entiende la tecnología que te acompaña.')}</div></details>`;
-}
-
-function bindHome(){bindHomeLearning();const form=$('#home-question');if(form)form.onsubmit=e=>{e.preventDefault();const value=$('#home-input').value.trim();const exam=detectExamIntent(value);if(exam){try{sessionStorage.setItem('allen-plan-prefill',JSON.stringify(exam));}catch{}go('Plan Allen');toast('Vamos a organizar ese examen. Solo te preguntaré lo necesario.');return;}pendingPrompt=value;go('Preguntar');};}
-function moduleCard([page,name,title,sub]){return FeatureCard(page,'book-open',title,sub);}
 function learnPage(){return heading('Sigue tu curiosidad','Elige una materia. Allen te ayuda a entenderla paso a paso.')+allenGuide('teaching','Primero entendemos la idea. Luego la usamos, la recordamos sin mirar y comprobamos qué quedó claro.')+`<div class="learning-banner"><img src="/static/assets/allen-teaching-official.svg" alt="Allen enseñando"><p>Una explicación, un ejemplo y una pregunta.<br><b>Aprendemos a tu ritmo.</b></p></div><div class="cards-grid">${FeatureCard('Método Allen','sparkles','Cómo estudiar con Allen','Recupera, explica, mezcla y revisa de forma espaciada.')}${FeatureCard('Explicar','lightbulb','Explicaciones sencillas','Mira una idea desde otra perspectiva.')}${FeatureCard('Resumir','layers','Organiza tus apuntes','Convierte tus textos en una guía de estudio.')}${Object.keys(state.catalog).map((subject,i)=>`<button class="module-card" data-subject="${esc(subject)}"><span class="module-icon">${icon(['calculator','flask-conical','languages','code','book-open','lightbulb','compass','compass'][i]||'book-open',44)}</span><b>${esc(subject)}</b><p>Explora, pregunta y entiende con ejemplos.</p><span class="card-action">Descubrir ${icon('arrow-right',18)}</span></button>`).join('')}</div>`;}
 let selectedSubject='Matemáticas';
 function bindLearn(){content.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{selectedSubject=b.dataset.subject;go('Tutor');});}
@@ -468,11 +448,11 @@ async function progressPage(){
  const [p,results,continuityData]=await Promise.all([api('/progress?profile_id='+state.profile),api('/quiz/results?profile_id='+state.profile),api('/continuity?profile_id='+state.profile)]);
  const mastery=continuityData?.mastery||[],strong=mastery.filter(x=>Number(x.mastery_score)>=80).length,developing=mastery.filter(x=>Number(x.mastery_score)>=55&&Number(x.mastery_score)<80).length,weak=mastery.filter(x=>Number(x.mastery_score)<55).length;
  const totalSeconds=(p.subjects||[]).reduce((a,x)=>a+(x.seconds||0),0)||1;
- const subjectBars=(p.subjects||[]).map(s=>`<article class="v4-subject-row"><div class="row spaced"><b>${esc(s.subject)}</b><span>${Math.floor((s.seconds||0)/60)} min</span></div><div><i data-width-pct="${Math.max(5,Math.round((s.seconds||0)/totalSeconds*100))}"></i></div></article>`).join('');
+ const subjectBars=(p.subjects||[]).filter(s=>(s.seconds||0)>0).map(s=>`<article class="v4-subject-row"><div class="row spaced"><b>${esc(s.subject)}</b><span>${(s.seconds||0)<60?'&lt;1 min':Math.round((s.seconds||0)/60)+' min'}</span></div><div><i data-width-pct="${Math.max(5,Math.round((s.seconds||0)/totalSeconds*100))}"></i></div></article>`).join('');
  const recent=results.slice(0,5).map(r=>`<article class="v4-recent-result"><span>${esc(r.config.subject+' · '+r.config.topic)}</span><b>${r.result.score}/${r.result.total}</b></article>`).join('');
  return heading(state.page==='Docente'?'Acompañar su aprendizaje':'Tu progreso','Entiende qué avanzó, qué necesita práctica y cuál es el siguiente paso.')+`
  <section class="v4-progress-hero"><div><span class="eyebrow">PANORAMA DE APRENDIZAJE</span><h2>${p.xp?'Estás construyendo constancia.':'Tu progreso empieza con la primera práctica.'}</h2><p>Sin rankings. Solo evidencia de tu propio aprendizaje.</p></div>${AllenMascot(p.xp?'celebrating':'studying')}</section>
- <section class="v4-kpi-grid"><article><span>Tiempo activo</span><b>${p.minutes} min</b><small>registrados localmente</small></article><article><span>Temas dominados</span><b>${strong}</b><small>${developing} en desarrollo</small></article><article><span>Por reforzar</span><b>${weak}</b><small>${continuityData?.due_topic_reviews?.length||0} repasos pendientes</small></article><article><span>Constancia</span><b>${p.streak} días</b><small>${p.xp} XP acumulados</small></article></section>
+ <section class="v4-kpi-grid"><article><span>Tiempo activo</span><b>${p.minutes} min</b><small>registrados localmente</small></article><article><span>Temas dominados</span><b>${strong}</b><small>${developing} en desarrollo</small></article><article><span>Por reforzar</span><b>${weak}</b><small>${continuityData?.due_topic_reviews?.length||0} repasos pendientes</small></article><article><span>Constancia</span><b>${p.streak} ${p.streak===1?'día':'días'}</b><small>${p.xp} XP acumulados</small></article></section>
  <div class="v4-progress-grid"><section class="panel"><div class="row spaced"><div><span class="eyebrow">MATERIAS</span><h2>Dónde estás invirtiendo tiempo</h2></div></div><div class="v4-subject-list">${subjectBars||'<p class="muted">Tus materias aparecerán aquí cuando estudies.</p>'}</div></section>
  <section class="panel"><span class="eyebrow">MASTERY</span><h2>Estado de tus temas</h2><div class="v4-mastery-donut" data-mastery-strong="${strong}" data-mastery-developing="${developing}" data-mastery-weak="${weak}" data-mastery-total="${Math.max(1,strong+developing+weak)}"><div><b>${strong+developing+weak}</b><span>temas</span></div></div><div class="v4-legend"><span><i class="strong"></i>Dominados ${strong}</span><span><i class="developing"></i>En desarrollo ${developing}</span><span><i class="weak"></i>Reforzar ${weak}</span></div></section></div>
  <section class="panel v4-recent"><div class="row spaced"><div><span class="eyebrow">ACTIVIDAD RECIENTE</span><h2>Últimos quizzes</h2></div><button data-page="Quiz">Practicar</button></div><div>${recent||'<p class="muted">Aún no has terminado un quiz.</p>'}</div></section>
@@ -538,10 +518,8 @@ function bindSettings(){
 function privacyPage(){return heading('Tu aprendizaje te pertenece','Sin cuentas en la nube. Sin anuncios. Sin seguimiento.')+`<section class="panel reading"><h2>Allen funciona dentro de este dispositivo.</h2><p>No necesitamos enviar tus conversaciones a Internet. El modelo se consulta exclusivamente por una dirección local; no usamos fuentes, imágenes ni scripts de una CDN.</p><h2>Tú eliges qué guardar</h2><p>Tu información educativa permanece local. El historial se conserva ${state.settings.retention_days} días como máximo, con limpieza al iniciar o consultar conversaciones. Si desactivas «Guardar historial», se borran las conversaciones guardadas de todos los perfiles. La conversación en pantalla dura hasta recargar o limpiarla.</p><p>Los perfiles, resultados, tarjetas y progreso permanecen hasta que los elimines. En Windows se guardan en %LOCALAPPDATA%\\ALLEN, fuera de la carpeta del proyecto y de OneDrive. Quien tenga acceso a tu cuenta de Windows puede acceder a estos datos; los perfiles no son cuentas protegidas por contraseña.</p><h2>Aprender con cuidado</h2><p>Allen usa reglas educativas y filtros básicos. Pueden cometer errores o no detectar una pregunta peligrosa. No sustituyen la supervisión de una persona adulta ni un servicio de ayuda profesional. Para temas importantes, consulta a tu docente o una fuente de confianza.</p><h2>Sobre la conexión</h2><p>El navegador informa si hay red; no comprobamos Internet mediante servicios externos. La instalación inicial y la descarga del modelo sí requieren conexión. Después, los módulos locales funcionan sin ella.</p><button data-page="Configuración">Cambiar mis preferencias</button></section><section class="panel"><h2>Eliminar todos mis datos</h2><p class="muted">Elimina el perfil activo «${esc(profile().name)}», sus conversaciones, memoria educativa, respuestas guardadas, tarjetas, quizzes, sesiones y progreso. También se eliminan tus bibliotecas importadas. Los otros perfiles y las lecturas incluidas con ALLEN se conservan.</p><button class="danger" id="erase-profile">Eliminar todos mis datos de este perfil</button><p class="muted">No se pueden retirar copias de seguridad que hayas hecho por separado.</p></section>`;}
 function bindPrivacy(){$('#erase-profile').onclick=()=>{if(confirm('¿Eliminar definitivamente el perfil '+profile().name+' y todos sus datos?'))guarded(async()=>{await api('/profiles/'+state.profile,'DELETE');chat={messages:[],id:null,controller:null};quiz=null;try{localStorage.removeItem('allen-active-profile');}catch{};location.replace('/welcome');});};}
 
-function showWelcome(){content.innerHTML=welcome();$('#welcome-form').onsubmit=e=>{e.preventDefault();guarded(async()=>{const p=profile();const updated=await api('/profiles/'+p.id,'PUT',{name:$('#welcome-name').value,age:p.age,level:p.level,avatar:p.avatar});state.profiles=state.profiles.map(old=>old.id===p.id?updated:old);updateProfiles();toast('¡Mucho gusto, '+updated.name+'!');if(state.page==='Inicio'){navigationFocusPending=true;await render();}else go('Inicio');});};}
 async function saveMemory(values){const memory=await api('/memory?profile_id='+state.profile);const saved=await api('/memory?profile_id='+state.profile,'PUT',{preferences:memory.preferences,interests:memory.interests,daily_goal:memory.daily_goal,...values});profile().memory=saved;return saved;}
 function bindMemory(){const form=$('#learning-preferences');if(!form)return;form.onsubmit=e=>{e.preventDefault();guarded(async()=>{await saveMemory({preferences:[...form.querySelectorAll('[name=preference]:checked')].map(el=>el.value),interests:$('#learning-interests').value.split(',').map(s=>s.trim()).filter(Boolean)});toast('Tus preferencias quedaron guardadas en este dispositivo.');});};$('#forget-learning').onclick=()=>{if(confirm('¿Borrar intereses, preferencias, temas y objetivo? Tu nombre y conversaciones se conservan.'))guarded(async()=>{profile().memory=await api('/memory?profile_id='+state.profile,'DELETE');render();});};}
-function bindHomeLearning(){const form=$('#daily-goal');if(form)form.onsubmit=e=>{e.preventDefault();guarded(async()=>{await saveMemory({daily_goal:$('#goal-input').value,set_goal:true});toast('Objetivo guardado. Vamos juntos.');});};content.querySelectorAll('[data-resume]').forEach(b=>b.onclick=()=>guarded(async()=>{const row=await api('/conversations/'+b.dataset.resume+'?profile_id='+state.profile);chat={messages:row.messages,id:row.id,controller:null,state:row.conversation_state||null};go('Preguntar');}));}
 function bindSaved(){content.querySelectorAll('[data-delete-saved]').forEach(b=>b.onclick=()=>{if(confirm('¿Quitar esta respuesta de tus guardados?'))guarded(async()=>{await api('/saved/'+b.dataset.deleteSaved+'?profile_id='+state.profile,'DELETE');render();});});}
 async function guarded(fn){try{return await fn();}catch(error){toast(error.message||'Algo no salió bien. Inténtalo de nuevo.');}}
 async function bootstrap(){

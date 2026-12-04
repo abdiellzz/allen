@@ -149,26 +149,6 @@ export function bindAdventure(root,profileId,{onComplete=()=>{},announce=()=>{}}
  });
 }
 
-export function homeV2Extras({progress={},memory={},recent=[]}={}){
- const recentTitle=recent?.[0]?.title||memory?.last_topic||'Tu próxima curiosidad';
- return `<section class="v2-home-strip" aria-label="Resumen de hoy">
-   <article><span>HOY</span><strong>${progress.minutes||0} min</strong><small>de estudio activo</small></article>
-   <article><span>PROGRESO</span><strong>${progress.xp||0} XP</strong><small>sin rankings</small></article>
-   <article><span>CONTINÚA</span><strong>${esc(recentTitle)}</strong><small>retoma tu última sesión</small></article>
-  </section>`;
-}
-
-function recommendFor(subject){
- const key=String(subject||'').toLowerCase();
- if(key.includes('program'))return 'Convierte una explicación de Python en un reto corto.';
- if(key.includes('red'))return 'Repasa máscaras y prueba la misión “Recupera la red”.';
- if(key.includes('mat'))return 'Haz un ejercicio y explica por qué funciona el resultado.';
- if(key.includes('ingl'))return 'Practica cinco frases y crea una tarjeta con la más difícil.';
- if(key.includes('ia'))return 'Compara entrenamiento e inferencia con un ejemplo propio.';
- if(key.includes('ciber'))return 'Haz un repaso de MFA, phishing y copias de seguridad.';
- return 'Elige un tema reciente y conviértelo en una pregunta de práctica.';
-}
-
 export function chatV2Bar({subject='General',level='Tu nivel',mode='Tutor'}={}){
  return `<div class="v2-chat-context"><span><small>Tema</small><b>${esc(subject)}</b></span><span><small>Nivel</small><b>${esc(level)}</b></span><span><small>Modo</small><b>${esc(mode)}</b></span></div>
  <div class="v2-chat-actions" aria-label="Acciones de aprendizaje">
@@ -185,6 +165,17 @@ export const chatActionText={
  elaborate:'Hazme una pregunta de “por qué” o “cómo lo sé” sobre lo anterior. Espera mi explicación y luego dame feedback.',
  summary:'Resume lo anterior en puntos clave y termina con una pregunta de repaso.'
 };
+
+function recommendFor(subject){
+ const key=String(subject||'').toLowerCase();
+ if(key.includes('program'))return 'Convierte una explicación de Python en un reto corto.';
+ if(key.includes('red'))return 'Repasa máscaras y prueba la misión “Recupera la red”.';
+ if(key.includes('mat'))return 'Haz un ejercicio y explica por qué funciona el resultado.';
+ if(key.includes('ingl'))return 'Practica cinco frases y crea una tarjeta con la más difícil.';
+ if(key.includes('ia'))return 'Compara entrenamiento e inferencia con un ejemplo propio.';
+ if(key.includes('ciber'))return 'Haz un repaso de MFA, phishing y copias de seguridad.';
+ return 'Elige un tema reciente y conviértelo en una pregunta de práctica.';
+}
 
 export function achievementPanel(progress={},results=[]){
  const cards=achievements.map(a=>{const unlocked=a.test(progress,results);return `<article class="v2-achievement ${unlocked?'unlocked':'locked'}"><b>${a.icon}</b><span><strong>${esc(a.name)}</strong><small>${unlocked?'Desbloqueado':'Sigue aprendiendo para descubrirlo'}</small></span></article>`;}).join('');
