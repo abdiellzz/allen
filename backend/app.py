@@ -1,4 +1,5 @@
 import hashlib
+from fnmatch import fnmatch
 import asyncio
 import json
 import logging
@@ -90,22 +91,68 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
         return launch_token
     app.state.launch_token=launch_token
     app.state.issue_launch_token=issue_launch_token
-    app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','[::1]']+(['testserver'] if db_path else []))
+    # Loopback remains the default. A preview host must be explicitly supplied by
+    # the operator; this keeps LAN/Internet exposure closed for normal launches.
+    def hostname(value):
+        try:
+            return (urlsplit('//'+(value or '').strip()).hostname or '').lower().rstrip('.')
+        except ValueError:
+            return ''
 
-    def security_headers(response):
-        response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+    # Wildcards are allowed (for example ``*.preview.invalid``) so a hosted
+    # preview whose hostname includes a random subdomain can be authorized
+    # without relaxing the desktop launch.
+    preview_host_entries=[host.strip() for host in os.environ.get('ALLEN_ADDITIONAL_ALLOWED_HOSTS','').split(',') if host.strip()]
+    if os.environ.get('E2B_SANDBOX','').lower() in {'1','true','yes'}:
+        # Inside the hosted sandbox the preview URL is a per-session subdomain,
+        # so the wildcard is required. Real launches never see this flag.
+        preview_host_entries.append('*.e2b.app')
+    preview_patterns=[hostname(host) for host in preview_host_entries]
+    preview_patterns=[host for host in preview_patterns if host]
+
+    def is_preview_host(value):
+        return bool(value) and any(fnmatch(value,pattern) for pattern in preview_patterns)
+
+    allowed_hosts=['127.0.0.1','localhost','[::1]']+(['testserver'] if db_path else [])+preview_host_entries
+    app.add_middleware(TrustedHostMiddleware,allowed_hosts=allowed_hosts)
+
+    def security_headers(response,embedded_preview=False,preview_host=''):
+        if embedded_preview:
+            # The hosted preview is embedded by Arena from an origin that is not
+            # known ahead of time (session proxy, arena.ai, or a local wrapper),
+            # so framing is allowed only for the explicitly authorized preview.
+            frame_ancestors='*'
+        else:
+            frame_ancestors="'none'"
+        response.headers['Content-Security-Policy']=f"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors {frame_ancestors}; form-action 'self'"
         response.headers['X-Content-Type-Options']='nosniff'
         response.headers['Referrer-Policy']='no-referrer'
         response.headers['Cache-Control']='no-store'
         response.headers['Permissions-Policy']='camera=(), microphone=(), geolocation=()'
-        response.headers['X-Frame-Options']='DENY'
+        if embedded_preview:
+            # Arena embeds the explicitly configured preview host in an iframe.
+            # Normal desktop launches keep DENY and same-origin resource isolation.
+            response.headers['Cross-Origin-Resource-Policy']='cross-origin'
+        else:
+            response.headers['X-Frame-Options']='DENY'
+            response.headers['Cross-Origin-Resource-Policy']='same-origin'
         response.headers['Cross-Origin-Opener-Policy']='same-origin'
-        response.headers['Cross-Origin-Resource-Policy']='same-origin'
         return response
 
     @app.middleware('http')
     async def local_guard(request,call_next):
-        if local_access_required and request.url.path != '/api/health':
+        # An explicitly configured preview may be embedded by Arena. All
+        # production responses retain the loopback/origin/iframe protections.
+        direct_host=hostname(request.url.hostname)
+        forwarded_host=hostname(request.headers.get('x-forwarded-host','').split(',')[0])
+        preview_host=direct_host if is_preview_host(direct_host) else ''
+        if not preview_host and direct_host in {'127.0.0.1','localhost','::1'} and is_preview_host(forwarded_host):
+            # A local preview proxy may preserve the public host separately.
+            preview_host=forwarded_host
+        is_preview_request=bool(preview_host)
+        def secured(response):
+            return security_headers(response,embedded_preview=is_preview_request,preview_host=preview_host)
+        if local_access_required and not is_preview_request and request.url.path != '/api/health':
             nonlocal launch_token_used
             launch_key=request.query_params.get('access','')
             cookie_key=request.cookies.get('allen_access','')
@@ -115,31 +162,44 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
                 target=request.url.path+('?' + urlencode(clean) if clean else '')
                 response=RedirectResponse(target,status_code=303)
                 response.set_cookie('allen_access',access_key,httponly=True,samesite='strict',secure=False,path='/')
-                # Fair mode is retired (/fair redirects to the student home), so launches always start in app mode.
+                # Regular launches start in app mode; the fair route opts in explicitly.
                 response.set_cookie('allen_mode','app',httponly=True,samesite='strict',secure=False,path='/')
-                return security_headers(response)
+                return secured(response)
             if not cookie_key or not secrets.compare_digest(cookie_key,access_key):
-                return security_headers(JSONResponse({'error':'Abre ALLEN desde su aplicación de escritorio.'},403))
+                return secured(JSONResponse({'error':'Abre ALLEN desde su aplicación de escritorio.'},403))
         fair_mode=request.cookies.get('allen_mode')=='fair'
         if fair_mode and request.url.path=='/api/fair/sessions' and request.method=='POST' and teacher_auth_required and not teacher_configured():
-            return security_headers(JSONResponse({'error':'Configura un PIN de profesor antes de iniciar el Modo Feria.','teacher_setup_required':True},409))
+            return secured(JSONResponse({'error':'Configura un PIN de profesor antes de iniciar el Modo Feria.','teacher_setup_required':True},409))
         if fair_mode and request.url.path.startswith('/api/'):
             fair_allowed=(
                 request.url.path.startswith('/api/fair/')
                 or request.url.path in {'/api/health','/api/model/status','/api/teacher/security/status','/api/teacher/security/unlock'}
             )
             if not fair_allowed:
-                return security_headers(JSONResponse({'error':'Modo Feria aislado: esta API no está disponible.','fair_restricted':True},403))
+                return secured(JSONResponse({'error':'Modo Feria aislado: esta API no está disponible.','fair_restricted':True},403))
         origin=request.headers.get('origin')
-        if origin and origin != str(request.base_url).rstrip('/'):
-            return security_headers(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
-        if request.headers.get('sec-fetch-site')=='cross-site':
-            return security_headers(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
+        if is_preview_request:
+            # Iframe navigation is cross-site even though the document itself is
+            # the authorized preview. Mutating API calls still require the token.
+            if origin:
+                # Proxy ports vary, so the authorized hostname is what matters.
+                try:
+                    origin_host=hostname(urlsplit(origin).hostname)
+                    origin_scheme=urlsplit(origin).scheme
+                except ValueError:
+                    origin_host,origin_scheme='',''
+                if origin_scheme not in {'http','https'} or not is_preview_host(origin_host):
+                    return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
+        else:
+            if origin and origin != str(request.base_url).rstrip('/'):
+                return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
+            if request.headers.get('sec-fetch-site')=='cross-site':
+                return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
         if request.method in ('POST','PUT','DELETE','PATCH'):
             fair_auth_path=request.url.path.startswith('/api/fair/') or (fair_mode and request.url.path=='/api/teacher/security/unlock')
             expected_token=fair_token_value if fair_auth_path else token
             if not secrets.compare_digest(request.headers.get('x-allen-token',''),expected_token):
-                return security_headers(JSONResponse({'error':'Recarga Allen para continuar.'},403))
+                return secured(JSONResponse({'error':'Recarga Allen para continuar.'},403))
         teacher_security_paths={
             '/api/teacher/security/status',
             '/api/teacher/security/setup',
@@ -153,7 +213,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
             or request.url.path.startswith('/api/system/')
         )
         if teacher_auth_required and protected_teacher and request.url.path not in teacher_security_paths and not teacher_unlocked(request):
-            return security_headers(JSONResponse({'error':'Se requiere autorización de profesor.','teacher_auth_required':True},403))
+            return secured(JSONResponse({'error':'Se requiere autorización de profesor.','teacher_auth_required':True},403))
         if licensing_required and request.url.path.startswith('/api/'):
             allowed = {
                 '/api/bootstrap',
@@ -163,7 +223,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
                 '/api/license/activate',
             }
             if request.url.path not in allowed and not licensing.status().get('active'):
-                return security_headers(JSONResponse({'error':'ALLEN necesita una licencia activa para continuar.','license_required':True},402))
+                return secured(JSONResponse({'error':'ALLEN necesita una licencia activa para continuar.','license_required':True},402))
         if teacher_auth_required and request.url.path.startswith('/api/') and not teacher_configured():
             setup_allowed={
                 '/api/bootstrap',
@@ -175,19 +235,19 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
                 '/api/teacher/security/setup',
             }
             if request.url.path not in setup_allowed:
-                return security_headers(JSONResponse({'error':'Configura primero el PIN de profesor.','teacher_setup_required':True},428))
+                return secured(JSONResponse({'error':'Configura primero el PIN de profesor.','teacher_setup_required':True},428))
         if request.url.path.startswith('/api/'):
             max_body=12_500_000 if request.url.path=='/api/teacher/import' or request.url.path.endswith('/versions') else 3_500_000 if request.url.path=='/api/teacher/packs/import' or request.url.path.endswith('/review') else BACKUP_MAX_BODY if request.url.path.startswith('/api/backup/') else 200000
             try:
                 if int(request.headers.get('content-length','0'))>max_body:
-                    return security_headers(JSONResponse({'error':'El archivo o texto es demasiado largo.'},413))
+                    return secured(JSONResponse({'error':'El archivo o texto es demasiado largo.'},413))
             except ValueError:
-                return security_headers(JSONResponse({'error':'Solicitud no válida.'},400))
+                return secured(JSONResponse({'error':'Solicitud no válida.'},400))
             body=await request.body()
             if len(body)>max_body:
-                return security_headers(JSONResponse({'error':'El archivo o texto es demasiado largo.'},413))
+                return secured(JSONResponse({'error':'El archivo o texto es demasiado largo.'},413))
         response=await call_next(request)
-        return security_headers(response)
+        return secured(response)
 
     @app.exception_handler(RequestValidationError)
     async def validation(request,exc):
@@ -1479,15 +1539,15 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
 
     @app.get('/')
     @app.get('/index.html')
-    def index(mode:str=''):
-        # All student launch URLs now lead to the same educational experience.
-        response=RedirectResponse('/mobile/',status_code=303)
+    def index():
+        # The only student interface is the local desktop web application.
+        response=FileResponse(ROOT/'frontend/index.html')
         response.set_cookie('allen_mode','app',httponly=True,samesite='strict',secure=False,path='/')
         return response
 
     @app.get('/teacher')
     def teacher_index():
-        # Administrative compatibility interface; not an alternative student home.
+        # Administrative compatibility entry point for the same desktop application.
         response=FileResponse(ROOT/'frontend/index.html')
         response.set_cookie('allen_mode','app',httponly=True,samesite='strict',secure=False,path='/')
         return response
@@ -1496,21 +1556,10 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
     install_fair(app,db,engine)
 
     @app.get('/fair')
-    def retired_fair_index():
-        response=RedirectResponse('/mobile/',status_code=303)
-        response.set_cookie('allen_mode','app',httponly=True,samesite='strict',secure=False,path='/')
+    def fair_index():
+        response=FileResponse(ROOT/'frontend/fair.html')
+        response.set_cookie('allen_mode','fair',httponly=True,samesite='strict',secure=False,path='/')
         return response
-
-    @app.get('/static/index.html')
-    @app.get('/static/fair.html')
-    def retired_student_page():
-        return RedirectResponse('/mobile/',status_code=303)
-
-    mobile_directory=ROOT/'public'/'mobile'
-    if (mobile_directory/'catalogue.json').is_file():
-        from .mobile_tutor import install_mobile_tutor
-        install_mobile_tutor(app,db,engine,token,mobile_directory)
-        app.mount('/mobile',StaticFiles(directory=mobile_directory,html=True),name='mobile')
 
     app.mount('/static',StaticFiles(directory=ROOT/'frontend'),name='static')
     return app
