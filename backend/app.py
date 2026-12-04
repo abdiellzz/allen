@@ -1545,6 +1545,12 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
         response.set_cookie('allen_mode','app',httponly=True,samesite='strict',secure=False,path='/')
         return response
 
+    @app.get('/welcome')
+    @app.get('/welcome.html')
+    def welcome():
+        # The first launch asks for the student's name before the app opens.
+        return FileResponse(ROOT/'frontend/welcome.html')
+
     @app.get('/teacher')
     def teacher_index():
         # Administrative compatibility entry point for the same desktop application.

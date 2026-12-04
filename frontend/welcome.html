@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bienvenido a ALLEN</title>
+<link rel="stylesheet" href="/static/welcome.css">
+</head>
+<body>
+<main class="welcome">
+  <img class="mascot" src="/static/assets/allen-celebrate-official.svg" alt="Allen, tu mono compañero de aprendizaje">
+  <h1>¡Hola! Soy Allen.</h1>
+  <p>Soy tu mono compañero de aprendizaje.</p>
+  <p>Estoy aquí para ayudarte a entender, practicar y aprender, incluso sin Internet.</p>
+  <form id="welcome-form" autocomplete="off">
+    <label for="welcome-name">¿Cómo te llamas?</label>
+    <input id="welcome-name" name="name" type="text" maxlength="40" placeholder="Escribe tu nombre o apodo" required>
+    <button id="welcome-submit" type="submit">Continuar</button>
+    <p class="error" id="welcome-error" role="alert" hidden></p>
+  </form>
+  <small>Tu nombre se guarda solo en este dispositivo. Puedes cambiarlo en Perfil.</small>
+</main>
+<script type="module" src="/static/welcome.js"></script>
+</body>
+</html>
