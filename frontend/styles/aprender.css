@@ -32,7 +32,10 @@ var(--cream);background-attachment:local;color:var(--ink);font:700 18px/1.4 Nuni
 .aprender .ask input{flex:1;min-width:110px;min-height:60px;padding:0 22px;border:0;border-radius:99px;background:none;font-size:20px}
 .aprender .ask button{min-height:60px;padding:0 30px;border:0;border-radius:99px;background:#FFD23F;box-shadow:0 5px 0 #C99A00;font:800 22px "Baloo 2",sans-serif}
 .aprender .ask button:active,.aprender .go:active,.aprender .save:active{transform:translateY(4px);box-shadow:none}
-.aprender .mas{flex:0 1 320px;min-width:240px;display:grid;place-items:center}
+.aprender .mas{position:relative;flex:0 1 320px;min-width:240px;display:grid;place-items:center}
+.aprender .mas-silueta{position:absolute;inset:-13% -15% 2% -11%;z-index:0;background:#D9530A;opacity:.55;pointer-events:none;
+  -webkit-mask:url(/static/assets/aprender/mask-allen.png) center/contain no-repeat;mask:url(/static/assets/aprender/mask-allen.png) center/contain no-repeat}
+.aprender .mas img{position:relative;z-index:1}
 .aprender .mas img{width:100%;position:relative}
 .aprender .steps{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
 .aprender .steps div{display:flex;align-items:center;gap:12px;font:800 22px "Baloo 2",sans-serif}
