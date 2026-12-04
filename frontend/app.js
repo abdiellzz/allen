@@ -226,13 +226,13 @@ async function homeSimple(){
    <span class="ah-pill">¿Jugamos a aprender?</span>
    <form class="ah-ask" id="home-question"><label class="sr-only" for="home-input">Pregúntale algo a Allen</label><input id="home-input" maxlength="12000" placeholder="Pregúntale algo a Allen…"><button type="submit">¡Vamos!</button></form>
   </div>
-  <div class="ah-mascot" id="ah-mascot"><span class="ah-say" id="ah-say"></span><img src="/static/assets/home/allen-hero.webp" alt="Allen, tu mono compañero"></div>
+  <div class="ah-mascot" id="ah-mascot"><span class="ah-say" id="ah-say"></span><img src="/static/assets/home/allen-hero-nobg.png" alt="Allen, tu mono compañero"></div>
  </section>
  <section class="ah-acts" aria-label="Elige una actividad">
-  <a class="ah-act" href="#Aprender"><span class="ah-i1"><img src="/static/assets/home/act-aprender.webp" alt=""></span><b>Aprender</b></a>
-  <a class="ah-act" href="#Practicar"><span class="ah-i2"><img src="/static/assets/home/act-practicar.webp" alt=""></span><b>Practicar</b></a>
-  <a class="ah-act" href="#Tarjetas"><span class="ah-i3"><img src="/static/assets/home/act-tarjetas.webp" alt=""></span><b>Tarjetas</b></a>
-  <a class="ah-act" href="#Biblioteca"><span class="ah-i4"><img src="/static/assets/home/act-biblioteca.webp" alt=""></span><b>Biblioteca</b></a>
+  <a class="ah-act" href="#Aprender"><span class="ah-i1"><img src="/static/assets/home/act-aprender-nobg.png" alt=""></span><b>Aprender</b></a>
+  <a class="ah-act" href="#Practicar"><span class="ah-i2"><img src="/static/assets/home/act-practicar-nobg.png" alt=""></span><b>Practicar</b></a>
+  <a class="ah-act" href="#Tarjetas"><span class="ah-i3"><img src="/static/assets/home/act-tarjetas-nobg.png" alt=""></span><b>Tarjetas</b></a>
+  <a class="ah-act" href="#Biblioteca"><span class="ah-i4"><img src="/static/assets/home/act-biblioteca-nobg.png" alt=""></span><b>Biblioteca</b></a>
  </section>
  </div>`;
 }

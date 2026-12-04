@@ -37,11 +37,10 @@
   box-shadow:0 5px 0 #C99A00;font-size:20px;color:#3A1B08;cursor:pointer;
 }
 .ah-ask button:active{transform:translateY(4px);box-shadow:none}
-.ah-mascot{flex:0 1 330px;display:grid;place-items:center;position:relative}
+.ah-mascot{flex:0 1 380px;display:grid;place-items:center;position:relative}
 .ah-mascot img{
-  width:min(330px,80vw);position:relative;z-index:1;
-  filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff)
-         drop-shadow(0 -4px 0 #fff) drop-shadow(0 9px 0 rgba(120,50,0,.28));
+  width:min(380px,82vw);position:relative;z-index:1;background:none;
+  filter:drop-shadow(0 10px 0 rgba(120,50,0,.25));
 }
 .ah-say{
   position:absolute;top:0;left:0;max-width:220px;background:#fff;border-radius:26px 26px 26px 6px;
@@ -57,11 +56,11 @@
 .ah-act{display:flex;flex-direction:column;align-items:center;gap:10px;flex:0 0 210px}
 .ah-act span{
   display:grid;place-items:center;transition:transform .15s;
-  width:210px;height:170px;background:none;
+  width:210px;height:186px;background:none!important;
 }
 .ah-act img{
-  width:170px;height:170px;object-fit:contain;
-  filter:drop-shadow(0 8px 0 rgba(194,74,0,.18));
+  width:186px;height:186px;object-fit:contain;background:none;
+  filter:drop-shadow(0 8px 0 rgba(120,50,0,.22));
 }
 .ah-act b{font-size:24px;color:var(--allen-home-ink,#3A1B08)}
 .ah-act:hover span{transform:scale(1.04) rotate(-2deg)}
