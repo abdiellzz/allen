@@ -176,3 +176,14 @@ body.page-progreso{background:#FFE4C4}
 
 /* El shell marca el h1 con foco al navegar; en esta página no es interactivo. */
 body.page-progreso .pg-main h1:focus,body.page-progreso .pg-main h1:focus-visible{outline:none!important;box-shadow:none!important}
+
+/* Allen fuera de las tarjetas: dos amigos en los laterales de la página.
+   Van dentro del fondo (posición absoluta), no siguen la pantalla. */
+.pg-deco .dgallen,
+.pg-deco .dgallen2{position:absolute;z-index:1;pointer-events:none;animation:pg-float 7s ease-in-out infinite}
+.pg-deco .dgallen{left:.7%;top:640px;width:clamp(78px,7.5vw,122px)}
+.pg-deco .dgallen2{right:.7%;top:1420px;width:clamp(84px,8vw,128px);animation-delay:-2.6s}
+.pg-deco .dgallen img,.pg-deco .dgallen2 img{display:block;width:100%;height:auto}
+@keyframes pg-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@media(max-width:1080px){.pg-deco .dgallen,.pg-deco .dgallen2{display:none}}
+@media(prefers-reduced-motion:reduce){.pg-deco .dgallen,.pg-deco .dgallen2{animation:none}}
