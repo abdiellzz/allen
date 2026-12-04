@@ -2,7 +2,7 @@ import os
 import sqlite3
 import time
 from contextlib import contextmanager
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .migrations import apply_migrations, LATEST_SCHEMA_VERSION

@@ -1,5 +1,5 @@
 from typing import Literal
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
 from .time_utils import local_day
