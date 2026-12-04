@@ -216,15 +216,9 @@ async function home(){
  return homeSimple();
 }
 
-// Inicio simple: héroe naranja, cuatro actividades grandes y la meta del día.
+// Inicio simple: héroe naranja y cuatro actividades grandes.
 async function homeSimple(){
- const [progress,memory]=await Promise.all([api('/progress?profile_id='+state.profile),api('/memory?profile_id='+state.profile)]);
  const name=profile().name||'';
- const minutes=Math.round((progress?.minutes||0))||Number(progress?.today_minutes||0)||0;
- const xp=Number(progress?.xp||0)||0;
- const streak=Number(progress?.streak||0)||0;
- let stars=0;try{stars=Number(localStorage.getItem('allen-stars-'+state.profile))||0;}catch{}
- const goal=memory?.daily_goal||'';
  return `<div class="allen-home home-shell">
  <section class="ah-hero">
   <div class="ah-txt">
@@ -239,13 +233,6 @@ async function homeSimple(){
   <a class="ah-act" href="#Practicar"><span class="ah-c2"><img src="/static/assets/home/act-practicar.webp" alt=""></span><b>Practicar</b></a>
   <a class="ah-act" href="#Tarjetas"><span class="ah-c3"><img src="/static/assets/home/act-tarjetas.webp" alt=""></span><b>Tarjetas</b></a>
   <a class="ah-act" href="#Biblioteca"><span class="ah-c4"><img src="/static/assets/home/act-biblioteca.webp" alt=""></span><b>Biblioteca</b></a>
- </section>
- <section class="ah-day" aria-label="Tu aventura de hoy">
-  <div><h2>Tu aventura de hoy</h2><p class="ah-goal">¡Cada estrella es un paso! Toca una cuando lo logres.</p>
-   <div class="ah-stars" id="ah-stars">${[1,2,3,4,5].map(i=>`<button type="button" class="ah-star${i<=stars?' on':''}" data-star="${i}" aria-label="Paso ${i}" aria-pressed="${i<=stars}">★</button>`).join('')}</div></div>
-  <div><label for="ah-goal-input">¿Qué quieres lograr hoy?</label><input id="ah-goal-input" maxlength="120" value="${esc(goal)}" placeholder="Ej.: repasar matemáticas"><button type="button" class="ah-save" id="ah-goal-save">Guardar mi meta</button>
-   <p class="ah-progress-note">${minutes} min hoy · ${xp} XP · ${streak} día${streak===1?'':'s'} seguido${streak===1?'':'s'}</p></div>
-  <div class="ah-sit"><img src="/static/assets/home/allen-sit.webp" alt="Allen esperando tu meta"></div>
  </section>
  </div>`;
 }
@@ -265,28 +252,6 @@ function bindHomeSimple(){
   if(say)say.textContent='¡Buena pregunta! Pensemos juntos…';
   pendingPrompt=value;go('Preguntar');
  };
- const starButtons=content.querySelectorAll('.ah-star');
- const starKey='allen-stars-'+state.profile;
- starButtons.forEach(button=>button.onclick=()=>{
-  const value=Number(button.dataset.star);
-  let current=0;try{current=Number(localStorage.getItem(starKey))||0;}catch{}
-  current=value<=current?value-1:value;
-  try{localStorage.setItem(starKey,String(current));}catch{}
-  starButtons.forEach(other=>{
-   const on=Number(other.dataset.star)<=current;
-   other.classList.toggle('on',on);other.setAttribute('aria-pressed',String(on));
-  });
-  if(say)say.textContent=current===5?'¡Lo lograste todo! 🎉':current?`¡Muy bien! ${current} de 5`:'¡Sigamos!';
- });
- const save=$('#ah-goal-save');
- if(save)save.onclick=()=>guarded(async()=>{
-  const value=$('#ah-goal-input').value.trim();
-  if(!value){if(say)say.textContent='¿Qué quieres lograr?';return;}
-  const saved=await saveMemory({daily_goal:value,set_goal:true});
-  profile().memory=saved;
-  toast('Meta guardada. Vamos por ella.');
-  if(say)say.textContent='¡Meta guardada! Vamos por ella 💪';
- });
 }
 
 async function homeDetailed(){
