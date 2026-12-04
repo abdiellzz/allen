@@ -75,12 +75,11 @@
   color:#fff;-webkit-text-stroke:3px #D65400;cursor:pointer;transition:transform .2s;
 }
 .ah-star.on{color:#FFD23F;transform:scale(1.15) rotate(-8deg);-webkit-text-stroke:3px #D65400}
-.ah-day input{
-  min-height:54px;padding:0 20px;border:0;border-radius:99px;background:#fff;
+.ah-day input{width:100%;min-height:54px;padding:0 20px;border:0;border-radius:99px;background:#fff;
   font-size:18px;color:#4A2511;box-shadow:inset 0 3px 0 #F4E3CF;
 }
 .ah-save{
-  min-height:54px;border:0;border-radius:99px;background:#4A2511;color:#fff;
+  min-height:54px;border:0;border-radius:99px;background:#4A2511!important;color:#fff!important;
   box-shadow:0 5px 0 #2A1306;font-size:20px;cursor:pointer;
 }
 .ah-save:active{transform:translateY(4px);box-shadow:none}
