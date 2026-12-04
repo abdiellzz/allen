@@ -1,75 +1,129 @@
-.practicar .pr1{position:relative;overflow:hidden;min-height:calc(100vh - 96px);width:100%;font-family:Nunito,sans-serif;font-weight:600;color:#4A2511;background:#D9F3EE}
-.practicar .pr2{position:absolute;left:calc(50% - 570px);top:60px;width:150px;height:63px}
-.practicar .pr3{position:absolute;left:calc(50% - -490px);top:130px;width:150px;height:63px}
-.practicar .pr4{position:absolute;left:calc(50% - 590px);top:520px;width:150px;height:63px}
-.practicar .pr5{position:absolute;left:calc(50% - -520px);top:600px;width:150px;height:63px}
-.practicar .pr6{position:absolute;left:calc(50% - 500px);top:390px;width:24px;height:24px}
-.practicar .pr7{position:absolute;left:calc(50% - -530px);top:420px;width:24px;height:24px}
-.practicar .pr8{position:absolute;left:calc(50% - 530px);top:730px;width:24px;height:24px}
-.practicar .pr9{position:absolute;left:calc(50% - -500px);top:1010px;width:24px;height:24px}
-.practicar .pr10{position:absolute;left:0;bottom:0;width:100%;height:200px}
-.practicar .pr11{position:absolute;left:calc(50% - 590px);top:110px;width:110px;height:auto;transform:rotate(-8deg);filter:brightness(0) invert(75%) sepia(60%) saturate(700%) hue-rotate(340deg) brightness(105%);opacity:0.45}
-.practicar .pr12{position:absolute;left:calc(50% + 480px);top:240px;width:110px;height:auto;transform:rotate(8deg);filter:brightness(0) invert(75%) sepia(60%) saturate(700%) hue-rotate(340deg) brightness(105%);opacity:0.45}
-.practicar .pr13{position:absolute;left:calc(50% - 580px);top:900px;width:110px;height:auto;transform:rotate(6deg);filter:brightness(0) invert(75%) sepia(60%) saturate(700%) hue-rotate(340deg) brightness(105%);opacity:0.45}
-.practicar .pr14{position:absolute;left:calc(50% + 475px);top:840px;width:110px;height:auto;transform:rotate(-6deg);filter:brightness(0) invert(75%) sepia(60%) saturate(700%) hue-rotate(340deg) brightness(105%);opacity:0.45}
-.practicar .pr15{position:relative;max-width:900px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.practicar .pr16{font-family:'Baloo 2',sans-serif;font-size:32px;font-weight:800}
-.practicar .pr17{color:#D65400}
-.practicar .pr18{display:flex;flex-wrap:wrap;gap:4px;padding:5px;border-radius:30px;background:#FFFFFF;box-shadow:0 4px 0 #FFD9B0;font-weight:800;font-size:15px}
-.practicar .pr19{padding:12px 18px}
-.practicar .pr20{padding:12px 18px;border-radius:22px;background:#FF7A1A;box-shadow:0 3px 0 #C24A00}
-.practicar .pr21{min-width:48px;height:48px;border:0;border-radius:24px;background:#FFE0BD;color:#4A2511;font-weight:800}
-.practicar .pr22{position:relative;width:100%;max-width:1120px;margin:0 auto;padding:8px 20px 170px;display:flex;flex-direction:column;gap:28px}
-.practicar .pr23{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:20px;position:relative;padding:36px 60px}
-.practicar .pr24{display:none}
-.practicar .pr25{position:relative;flex:1 1 360px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
-.practicar .pr26{font-size:46px;font-weight:800}
-.practicar .pr27{padding:8px 18px;border-radius:18px;background:#FFFFFF;box-shadow:0 5px 0 #FFD5A8;color:#A33F00;font-family:'Baloo 2';font-size:20px;font-weight:800}
-.practicar .pr28{position:relative;width:230px;height:auto;filter:drop-shadow(4px 0 0 #FFF1DD) drop-shadow(-4px 0 0 #FFF1DD) drop-shadow(0 4px 0 #FFF1DD) drop-shadow(0 -4px 0 #FFF1DD)}
-.practicar .pr29{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;text-align:center}
-.practicar .pr30{flex:1 1 380px;position:relative;display:flex;min-width:0;animation-delay:-0.0s;filter:drop-shadow(0 8px 0 #C99A00)}
-.practicar .pr31{position:relative;flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:40px 40px}
-.practicar .pr32{width:200px;height:auto}
-.practicar .pr33{flex:1 1 140px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.practicar .pr34{font-size:30px}
-.practicar .pr35{padding:10px 20px;border-radius:14px;background:#FFFFFF;font-weight:800}
-.practicar .pr36{flex:1 1 380px;position:relative;display:flex;min-width:0;animation-delay:-0.9s;filter:drop-shadow(0 8px 0 #2F9685)}
-.practicar .pr37{width:150px;height:auto}
-.practicar .pr38{flex:1 1 240px;position:relative;display:flex;min-width:0;animation-delay:-1.8s;filter:drop-shadow(0 8px 0 #E8B47C)}
-.practicar .pr39{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 24px 44px}
-.practicar .pr40{height:160px;width:auto}
-.practicar .pr41{font-size:26px}
-.practicar .pr42{padding:10px 20px;border-radius:14px;background:#FF7A1A;font-weight:800}
-.practicar .pr43{flex:1 1 240px;position:relative;display:flex;min-width:0;animation-delay:-2.7s;filter:drop-shadow(0 8px 0 #D0634E)}
-.practicar .pr44{flex:1 1 240px;position:relative;display:flex;min-width:0;animation-delay:-3.6s;filter:drop-shadow(0 8px 0 #D99A55)}
-.practicar .pr45{height:160px;display:flex;align-items:center;max-width:100%}
-.practicar .pr46{width:230px;max-width:100%;height:auto}
-.practicar .pr47{text-align:center;font-size:14px}
-.practicar{position:relative;overflow:hidden;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:#4A2511;background:#D9F3EE;margin:-8px -40px -40px;padding:0;min-height:100vh}
+/* Practicar — recreado a partir de "iAllen practicar.html".
+   Sin márgenes laterales (ocupa la ventana), nube propia en el hero,
+   tarjetas con vida propia: flotan, se inclinan y saltan al pasar el ratón. */
+.practicar{position:relative;overflow:hidden;font-family:Nunito,system-ui,sans-serif;font-weight:600;font-size:17px;line-height:1.45;color:#4A2511;background:#D9F3EE;margin:-8px -40px -40px;padding:0;min-height:100vh}
+.practicar *{box-sizing:border-box}
 .practicar a{color:#4A2511;text-decoration:none}
 .practicar button{font:inherit;cursor:pointer}
-.practicar h1,.practicar h2{font-family:'Baloo 2',system-ui,sans-serif;margin:0;line-height:1.15}
+.practicar h1,.practicar h2{font-family:"Baloo 2",system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.5px}
 .practicar h1:focus{outline:none}
-.practicar *{box-sizing:border-box}
-.practicar .flota{text-align:center}
-.practicar .flota{animation:pr-flota 4s ease-in-out infinite}
-.practicar .flota:hover{animation-play-state:paused}
-@keyframes pr-flota{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -8px;rotate:.6deg}}
-@media(prefers-reduced-motion:reduce){.practicar .flota{animation:none}}
-/* el hero del HTML lleva el fondo naranja dibujado con una forma SVG detrás */
-.practicar .pr2{position:relative;max-width:none;margin:0;padding:8px 0 40px;display:flex;flex-direction:column;gap:28px}
+.practicar .pr1{position:relative;overflow:hidden;min-height:calc(100vh - 96px);width:100%;background:#D9F3EE}
 
+/* --- decoración de fondo --- */
+.practicar .pr2,.practicar .pr3,.practicar .pr4,.practicar .pr5{position:absolute;width:132px;height:56px;opacity:.9}
+.practicar .pr2{left:4%;top:60px}
+.practicar .pr3{right:4%;top:110px}
+.practicar .pr4{left:2%;top:58%}
+.practicar .pr5{right:1%;top:68%}
+.practicar .pr6,.practicar .pr7,.practicar .pr8,.practicar .pr9{position:absolute;width:22px;height:22px}
+.practicar .pr6{left:6%;top:38%}
+.practicar .pr7{right:7%;top:34%}
+.practicar .pr8{left:10%;top:78%}
+.practicar .pr9{right:12%;bottom:140px}
+.practicar .pr10{position:absolute;left:0;bottom:0;width:100%;height:180px;pointer-events:none}
+.practicar .pr11,.practicar .pr12,.practicar .pr13,.practicar .pr14{position:absolute;width:104px;height:auto;filter:brightness(0) invert(75%) sepia(60%) saturate(700%) hue-rotate(340deg) brightness(105%);opacity:.35;pointer-events:none}
+.practicar .pr11{left:7%;top:12%;transform:rotate(-8deg)}
+.practicar .pr12{right:8%;top:26%;transform:rotate(8deg)}
+.practicar .pr13{left:5%;bottom:20%;transform:rotate(6deg)}
+.practicar .pr14{right:6%;bottom:14%;transform:rotate(-6deg)}
+
+/* --- columna central --- */
+.practicar .pr22{position:relative;width:100%;max-width:1180px;margin:0 auto;padding:26px 28px 120px;display:flex;flex-direction:column;gap:44px}
+
+/* --- hero: nuestra nube (shapes/nube.svg) dibujada como SVG y ajustada al texto --- */
+.practicar .pr-hero{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;min-height:352px;padding:48px clamp(22px,5vw,64px) 48px clamp(22px,11%,140px);isolation:isolate}
+.practicar .pr-hero__cloud{position:absolute;inset:6px 0 4px;width:100%;height:calc(100% - 10px);z-index:-1}
+.practicar .pr-hero__spark path{transform-origin:center;animation:pr-twinkle 3.6s ease-in-out infinite}
+.practicar .pr-hero__spark path:nth-child(2){animation-delay:-1.2s}
+.practicar .pr-hero__spark path:nth-child(3){animation-delay:-2.4s}
+@keyframes pr-twinkle{0%,100%{opacity:.85;scale:1}50%{opacity:1;scale:1.12}}
+.practicar .pr25{position:relative;flex:1 1 340px;max-width:450px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.practicar .pr26{font-size:clamp(28px,3.4vw,50px);font-weight:800;color:#4A2511;max-width:11ch}
+.practicar .pr27{padding:10px 22px;border-radius:18px;background:#FFFFFF;box-shadow:0 5px 0 #E8A15A;color:#A33F00;font-family:"Baloo 2",sans-serif;font-size:clamp(17px,1.5vw,21px);font-weight:700}
+.practicar .pr28w{position:relative;flex:0 0 auto;display:grid;place-items:center;margin:0 auto}
+.practicar .pr28{width:clamp(200px,24vw,272px);height:auto;display:block;filter:drop-shadow(3px 0 0 #FFF1DD) drop-shadow(-3px 0 0 #FFF1DD) drop-shadow(0 3px 0 #FFF1DD) drop-shadow(0 -3px 0 #FFF1DD);animation:pr-bob 5s ease-in-out infinite}
+@keyframes pr-bob{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -10px;rotate:1.5deg}}
+
+/* --- tarjetas --- */
+.practicar .pr29{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.practicar .pr29>.flota:nth-child(n+3){grid-column:span 1}
+.practicar .pr29{grid-template-areas:"a q" "f e t"}
+.practicar .pr29>.flota:nth-child(1){grid-area:a}
+.practicar .pr29>.flota:nth-child(2){grid-area:q}
+.practicar .pr29>.flota:nth-child(3){grid-area:f}
+.practicar .pr29>.flota:nth-child(4){grid-area:e}
+.practicar .pr29>.flota:nth-child(5){grid-area:t}
+@media(min-width:820px){.practicar .pr29{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"a a a q q q" "f f e e t t"}}
+.practicar .pr30,.practicar .pr36,.practicar .pr38,.practicar .pr43,.practicar .pr44{position:relative;display:flex;min-width:0;border-radius:34px;background:#FFFFFF;box-shadow:0 8px 0 var(--sombra),0 18px 30px rgba(74,37,17,.08);transition:transform .22s cubic-bezier(.2,.8,.3,1.2),box-shadow .22s;transform-origin:50% 90%}
+.practicar .pr30{--sombra:#E3B600}
+.practicar .pr36{--sombra:#2F9685}
+.practicar .pr38{--sombra:#E9CFA9}
+.practicar .pr43{--sombra:#F0A88F}
+.practicar .pr44{--sombra:#EFCB9A}
+.practicar .pr30:hover,.practicar .pr36:hover,.practicar .pr38:hover,.practicar .pr43:hover,.practicar .pr44:hover{transform:translateY(-6px) rotate(-1.2deg);box-shadow:0 12px 0 var(--sombra),0 26px 40px rgba(74,37,17,.14)}
+.practicar .pr30:active,.practicar .pr36:active,.practicar .pr38:active,.practicar .pr43:active,.practicar .pr44:active{transform:translateY(1px) scale(.995);box-shadow:0 4px 0 var(--sombra)}
+.practicar .pr30:focus-visible,.practicar .pr36:focus-visible,.practicar .pr38:focus-visible,.practicar .pr43:focus-visible,.practicar .pr44:focus-visible{outline:3px solid #C24A00;outline-offset:5px}
+
+.practicar .pr31{position:relative;flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px;padding:34px 30px}
+.practicar .pr32{width:190px;max-width:44%;height:auto;transition:transform .22s}
+.practicar .pr37{width:148px;max-width:40%;height:auto;transition:transform .22s}
+.practicar .pr30:hover .pr32{transform:translateY(-4px) scale(1.05) rotate(-2deg)}
+.practicar .pr36:hover .pr37{transform:translateY(-4px) scale(1.05) rotate(2deg)}
+.practicar .pr33{flex:1 1 160px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:#5B3018}
+.practicar .pr34{font-size:clamp(24px,2.2vw,30px)}
+.practicar .pr35,.practicar .pr42{display:inline-block;padding:9px 20px;border-radius:14px;background:#FFF7EC;color:#8A3B00;font-family:"Baloo 2",sans-serif;font-weight:700;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.10);transition:transform .18s,background .18s}
+.practicar .pr42{background:#FF7A1A;color:#FFF7EC;box-shadow:0 4px 0 #C24A00}
+.practicar .pr30:hover .pr35,.practicar .pr36:hover .pr35,.practicar .pr43:hover .pr35,.practicar .pr44:hover .pr35{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.practicar .pr38:hover .pr42,.practicar .pr43:hover .pr42{transform:translateY(2px);box-shadow:0 1px 0 #C24A00}
+
+.practicar .pr39{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;padding:26px 22px 30px;text-align:center;color:#5B3018}
+.practicar .pr40{height:150px;width:auto;max-width:100%;transition:transform .22s}
+.practicar .pr45{height:150px;display:flex;align-items:center;max-width:100%}
+.practicar .pr46{width:210px;max-width:100%;height:auto;transition:transform .22s}
+.practicar .pr38:hover .pr40,.practicar .pr43:hover .pr40{transform:translateY(-4px) scale(1.06) rotate(-2deg)}
+.practicar .pr44:hover .pr46{transform:translateY(-4px) scale(1.05) rotate(2deg)}
+.practicar .pr41{font-size:clamp(21px,1.8vw,25px)}
+.practicar .pr47{text-align:center;font-size:15px;color:#6B3D20;opacity:.85}
+
+/* --- vida: flotación suave + pausa e inclinación al pasar el ratón --- */
+.practicar .flota{animation:pr-flota 6s ease-in-out infinite;will-change:translate}
+.practicar .pr30{animation-delay:-.4s}
+.practicar .pr36{animation-delay:-1.1s}
+.practicar .pr38{animation-delay:-2.3s}
+.practicar .pr43{animation-delay:-3.1s}
+.practicar .pr44{animation-delay:-4.2s}
+.practicar .flota:hover,.practicar .flota:focus-visible{animation-play-state:paused}
+@keyframes pr-flota{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media(prefers-reduced-motion:reduce){
+  .practicar .flota,.practicar .pr28,.practicar .pr-hero__spark path{animation:none}
+  .practicar .pr30,.practicar .pr36,.practicar .pr38,.practicar .pr43,.practicar .pr44,.practicar img{transition:none}
+}
+
+/* ancho completo dentro del shell */
 body.page-practicar .allen-footer{display:none}
-body.page-practicar #content{padding-left:0;padding-right:0}
-
-body.page-practicar #content{max-width:none;width:100%}
+body.page-practicar #content{padding-left:0;padding-right:0;max-width:none;width:100%}
 body.page-practicar main{max-width:none}
 
-/* Dos tarjetas grandes arriba y tres pequeñas abajo, como el diseño original,
-   pero ocupando el ancho completo de la ventana. */
-.practicar section[aria-label="Formas de practicar"]>.flota:nth-child(1),
-.practicar section[aria-label="Formas de practicar"]>.flota:nth-child(2){flex:1 1 520px}
-.practicar section[aria-label="Formas de practicar"]>.flota:nth-child(n+3){flex:1 1 320px}
+/* pantallas estrechas: una tarjeta por fila */
+@media(max-width:640px){
+  .practicar .pr22{padding:18px 16px 90px;gap:30px}
+  .practicar .pr-hero{padding:30px 22px 18px;min-height:0;justify-content:center;text-align:center;gap:10px;background:#FF7A1A;border-radius:40px;box-shadow:0 10px 0 rgba(194,74,0,.18)}
+  .practicar .pr-hero__cloud,.practicar .pr-hero__spark{display:none}
+  .practicar .pr26{font-size:32px;color:#FFF7EC}
+  .practicar .pr27{background:#FFF7EC}
+  .practicar .pr28{width:186px}
+  .practicar .pr25{align-items:center;flex:1 1 100%;gap:14px}
+  .practicar .pr29{grid-template-columns:1fr;grid-template-areas:"a" "q" "f" "e" "t";gap:20px}
+  .practicar .pr31{flex-direction:column;padding:26px 20px}
+  .practicar .pr32,.practicar .pr37{max-width:70%}
+}
 
-/* Marco del hero: nuestra nube (assets/shapes/nube.svg) en lugar del borde genérico. */
-.practicar .pr23{background:url(/static/assets/shapes/nube.svg) center/100% 100% no-repeat;padding:56px 90px;margin-top:16px}
+/* --- nav con vida: el botón activo se hunde, los demás se inclinan y palpitan --- */
+.allen-nav .nav-btn{position:relative;transition:transform .16s ease,background .16s ease,color .16s ease}
+.allen-nav .nav-btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.allen-nav .nav-btn:active{transform:translateY(1px) scale(.97)}
+.allen-nav .nav-btn[aria-current="page"]{animation:nav-pop 3.4s ease-in-out infinite}
+@keyframes nav-pop{0%,88%,100%{transform:translateY(0) rotate(0)}92%{transform:translateY(-2px) rotate(-1.4deg)}96%{transform:translateY(0) rotate(1deg)}}
+.allen-bar .who{transition:transform .16s ease}
+.allen-bar .who:hover{transform:translateY(-2px) rotate(1.5deg)}
+@media(prefers-reduced-motion:reduce){.allen-nav .nav-btn[aria-current="page"]{animation:none}}
