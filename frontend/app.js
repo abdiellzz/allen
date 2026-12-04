@@ -33,9 +33,11 @@ let storedTheme='light';try{storedTheme=localStorage.getItem('allen-theme')||'li
 if(!['light','dark'].includes(storedTheme))storedTheme='light';
 document.documentElement.dataset.theme=storedTheme;
 // A device without a student name starts on the welcome screen first.
-let namedOnThisDevice=false;
-try{namedOnThisDevice=Boolean(localStorage.getItem('allen-named'));}catch{}
-if(!namedOnThisDevice)location.replace('/welcome');
+// Every launch starts on the welcome screen that asks for the student's name.
+try{
+ if(sessionStorage.getItem('allen-just-named')){sessionStorage.removeItem('allen-just-named');}
+ else if(location.pathname!=='/welcome'){location.replace('/welcome');}
+}catch{}
 let state={profiles:[],settings:{},catalog:{},profile:rememberedProfile,page:'Inicio',model:null,license:null};
 let chat={messages:[],id:null,controller:null},quiz=null,pageEpoch=0;
 let lastActivity=Date.now();
