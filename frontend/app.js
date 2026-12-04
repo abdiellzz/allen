@@ -214,6 +214,7 @@ async function render(){
   const html=await (pages[state.page]||chatPage)();if(epoch!==pageEpoch)return;
   content.innerHTML=html;content.setAttribute('aria-busy','false');applyDynamicStyles(content);
   document.body.classList.toggle('page-practicar',state.page==='Practicar');
+  document.body.classList.toggle('page-inicio',state.page==='Inicio');
   document.body.classList.toggle('page-progreso',state.page==='Progreso'||state.page==='Docente');
   if(state.page==='Configuración')$('#profile-form')?.parentElement.remove();
   if(state.page==='Perfil'){const avatars=$('#profile-avatar');[...avatars.options].forEach((o,i)=>o.textContent=['Allen naranja','Allen ámbar','Allen crema','Allen verde','Allen violeta'][i]);}
@@ -226,82 +227,53 @@ async function render(){
  }catch(error){if(window.__allenDebug)console.error('[render]',state.page,error);
  if(epoch===pageEpoch){navigationFocusPending=false;content.setAttribute('aria-busy','false');content.innerHTML=`<section class="panel global-error" role="alert">${AllenMascot('error')}<div><span class="eyebrow">ALGO NO CARGÓ BIEN</span><h1>Volvamos a intentarlo</h1><p>No pudimos preparar esta página. Tus datos locales no se borraron.</p><div class="row"><button class="primary" id="retry-page">Reintentar</button><button data-page="Inicio">Volver al inicio</button></div><details><summary>Ver detalles técnicos</summary><p>${esc(error.message)}</p></details></div></section>`;$('#retry-page')?.addEventListener('click',()=>render());}}
 }
+const INICIO_HTML="<div class=\"ip\"><svg class=\"z0\" width=\"0\" height=\"0\"><defs><path id=\"sp\" fill=\"currentColor\" d=\"M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11 6-1 10-5 11-11z\"/><path id=\"ht\" fill=\"currentColor\" d=\"M12 21C4 14 2 10 2 7a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3-2 7-10 14z\"/><circle id=\"rg\" r=\"8\" cx=\"12\" cy=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\"/><path id=\"st\" fill=\"currentColor\" d=\"M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z\"/></defs></svg><svg class=\"dc z1\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z2\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z3\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z4\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z5\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z6\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><span class=\"dc dot z7\"></span><span class=\"dc dot z8\"></span><span class=\"dc dot z9\"></span><span class=\"dc dot z10\"></span><span class=\"dc dot z11\"></span><svg class=\"dc z12\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z13\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"dc z14\" viewBox=\"0 0 24 24\"><use href=\"#ht\"/></svg><svg class=\"dc z15\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z16\" viewBox=\"0 0 24 24\"><use href=\"#rg\"/></svg><svg class=\"dc z17\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"dc z18\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"dc z19\" viewBox=\"0 0 24 24\"><use href=\"#rg\"/></svg><svg class=\"dc z20\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z21\" viewBox=\"0 0 24 24\"><use href=\"#ht\"/></svg><svg class=\"dc z22\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"dc z23\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z24\" viewBox=\"0 0 24 24\"><use href=\"#rg\"/></svg><svg class=\"dc z25\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"dc z26\" viewBox=\"0 0 24 24\"><use href=\"#ht\"/></svg><svg class=\"dc z27\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z28\" viewBox=\"0 0 24 24\"><use href=\"#rg\"/></svg><svg class=\"dc z29\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z30\" viewBox=\"0 0 24 24\"><use href=\"#ht\"/></svg><svg class=\"dc z31\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"dc z32\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"dc z33\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"dc z34\" viewBox=\"0 0 24 24\"><use href=\"#rg\"/></svg><svg class=\"dc z35\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"fall z36\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"fall z37\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"fall z38\" viewBox=\"0 0 24 24\"><use href=\"#ht\"/></svg><svg class=\"fall z39\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"fall z40\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"fall z41\" viewBox=\"0 0 24 24\"><use href=\"#ht\"/></svg><svg class=\"fall z42\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"fall z43\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"fall z44\" viewBox=\"0 0 24 24\"><use href=\"#ht\"/></svg><svg class=\"fall z45\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><span class=\"comet z46\"></span><span class=\"comet z47\"></span><span class=\"comet z48\"></span><svg class=\"wave\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\"><path fill=\"#FFE9CF\" d=\"M0 60c180-50 360-50 540 0s360 50 540 0 270-30 360-10v70H0z\"/><path fill=\"#FFDDB5\" d=\"M0 90c200-40 420-40 640 0s480 30 800-10v40H0z\"/></svg>\n<div class=\"sil pw x z49\"></div><div class=\"sil pp z50\"></div><div class=\"sil pl x z51\"></div><div class=\"sil pc z52\"></div>\n\n<div class=\"wrap\">\n\n<div class=\"hw\"><section class=\"hero\"><i class=\"hs pl z53\"></i><i class=\"hs pp z54\"></i><svg class=\"hd z55\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"hd z56\" viewBox=\"0 0 24 24\"><use href=\"#st\"/></svg><svg class=\"hd z57\" viewBox=\"0 0 24 24\"><use href=\"#sp\"/></svg><svg class=\"hd z58\" viewBox=\"0 0 24 24\"><use href=\"#ht\"/></svg>\n<div class=\"txt\"><h1>¡Hola, <span id=\"nom\">abdiel</span>!</h1><span class=\"pill\">¿Jugamos a aprender?</span><form class=\"ask\"><input id=\"q\" aria-label=\"Pregúntale algo a Allen\" placeholder=\"Pregúntale algo a Allen…\"><button class=\"go2\" id=\"go\">¡Vamos!</button></form></div>\n<div class=\"mas\"><img src=\"/static/assets/inicio/p0.webp\" alt=\"Allen con un lápiz\"></div></section></div><section class=\"gl\" aria-label=\"Tu día\"><svg class=\"rope\" viewBox=\"0 0 1000 80\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,10 Q250,74 500,38 T1000,10\" fill=\"none\" stroke=\"#4A2511\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg><div class=\"pnt p1 z59\"><div class=\"pi z60\"><span class=\"ke\">⏱️</span><b class=\"n\">0 min</b><span class=\"kl\">de estudio hoy</span></div></div><div class=\"pnt p2 z61\"><div class=\"pi z62\"><span class=\"ke\">⭐</span><b class=\"n\">0 XP</b><span class=\"kl\">de progreso</span></div></div><div class=\"pnt p3 z63\"><div class=\"pi z64\"><span class=\"ke\">🔥</span><b class=\"n\">0 días</b><span class=\"kl\">de racha</span></div></div></section><section class=\"pn2\" aria-label=\"Qué quieres hacer\"><div class=\"sc bd z65\"><a class=\"sh bg0\" href=\"#aprender\"><h3>Aprender</h3><p>Materias y herramientas</p><span class=\"bt\">Entrar ›</span></a></div><div class=\"sc mt z66\"><a class=\"sh bg1\" href=\"#practicar\"><img class=\"al z67\" src=\"/static/assets/inicio/p6.webp\" alt=\"\"><h3>Practicar</h3><p>Aventura, quiz y ejercicios</p><span class=\"bt\">Entrar ›</span></a></div><div class=\"sc bs z68\"><a class=\"sh bg2\" href=\"#biblioteca\"><img class=\"al z69\" src=\"/static/assets/inicio/p8.webp\" alt=\"\"><p>Tus libros y apuntes</p><h3>Biblioteca</h3><span class=\"bt\">Entrar ›</span></a></div><div class=\"sc mc z70\"><a class=\"sh bg3\" href=\"#progreso\"><img class=\"al z71\" src=\"/static/assets/inicio/p10.webp\" alt=\"\"><h3>Progreso</h3><p>Mira cuánto has crecido</p><span class=\"bt\">Ver ›</span></a></div><div class=\"sc mp z70\"><div class=\"sh z72\"><img class=\"al z73\" src=\"/static/assets/inicio/p12.webp\" alt=\"\"><h3>Mi meta de hoy</h3><input id=\"meta\" aria-label=\"Meta de hoy\" placeholder=\"Ej.: repasar mates\"><div class=\"srow\"><button class=\"sb z74\" aria-label=\"Paso 1\">★</button><button class=\"sb z75\" aria-label=\"Paso 2\">★</button><button class=\"sb z76\" aria-label=\"Paso 3\">★</button><button class=\"sb z77\" aria-label=\"Paso 4\">★</button><button class=\"sb z78\" aria-label=\"Paso 5\">★</button></div></div></div><div class=\"sc sg z65\"><a class=\"sh bg4\" href=\"#recomienda\"><img class=\"al z79\" src=\"/static/assets/inicio/p14.webp\" alt=\"\"><h3>Allen recomienda</h3><p>Elige un tema y haz una práctica</p><span class=\"bt\">Empezar ›</span></a></div></section>\n<footer class=\"foot\"><span>Hecho para mentes curiosas</span><span>Privado y sin internet · tu progreso se queda aquí</span></footer></div>\n</div>\n";
 // Inicio: héroe hexagonal, libreta del día y cuatro actividades (según el HTML).
 async function homeSimple(){
  const name=profile().name||'';
- let goal='';let stars=0;
+ let goal='';
  try{goal=localStorage.getItem('allen-goal-'+state.profile)||'';}catch{}
- try{stars=Number(localStorage.getItem('allen-stars-'+state.profile))||0;}catch{}
- let steps=[];try{steps=JSON.parse(localStorage.getItem('allen-steps-'+state.profile)||'[]')||[];}catch{}
- return `<div class="allen-home home-shell">
- <section class="ah-hero">
-  <div class="ah-txt">
-   <h1>¡Hola, ${esc(name)}!</h1>
-   <span class="ah-pill">¿Jugamos a aprender?</span>
-   <form class="ah-ask" id="home-question"><label class="sr-only" for="home-input">Pregúntale algo a Allen</label><input id="home-input" maxlength="12000" placeholder="Pregúntale algo a Allen…"><button type="submit">¡Vamos!</button></form>
-  </div>
-  <div class="ah-mascot" id="ah-mascot"><span class="ah-say" id="ah-say"></span><img src="/static/assets/home/allen-hero-nobg.png" alt="Allen saludando"></div>
- </section>
- <div class="ah-mid">
-  <section class="ah-note" aria-label="Mi libreta de hoy">
-   <div class="ah-rings" aria-hidden="true"></div>
-   <div class="ah-paper">
-    <h2>Mi libreta de hoy</h2>
-    <label class="ah-row" for="ah-goal-input"><span>Hoy quiero lograr:</span><input id="ah-goal-input" maxlength="120" value="${esc(goal)}" placeholder="repasar matemáticas"></label>
-    <p class="ah-sub">Mis 5 pasos. ¡Toca la estrella cuando lo logres!</p>
-    ${[1,2,3,4,5].map(i=>`<div class="ah-row ah-step"><button type="button" class="ah-star${i<=stars?' on':''}" data-star="${i}" aria-label="Paso ${i}" aria-pressed="${i<=stars}">★</button><input maxlength="120" data-step="${i}" aria-label="Paso ${i}" placeholder="Mi paso ${i}" value="${esc(steps[i-1]||'')}"></div>`).join('')}
-    <button type="button" class="ah-save" id="ah-goal-save">Guardar mi meta</button>
-   </div>
-   <img class="ah-peek" src="/static/assets/home/allen-sit-nobg.png" alt="">
-  </section>
-  <section class="ah-acts" aria-label="Elige una actividad">
-   <a class="ah-act i1" href="#Aprender"><span class="ah-i1"><img src="/static/assets/home/act-aprender-nobg.png" alt=""></span><b>Aprender</b></a>
-   <a class="ah-act i2" href="#Practicar"><span class="ah-i2"><img src="/static/assets/home/act-practicar-nobg.png" alt=""></span><b>Quiz</b></a>
-   <a class="ah-act i3" href="#Tarjetas"><span class="ah-i3"><img src="/static/assets/home/act-tarjetas-nobg.png" alt=""></span><b>Tarjetas</b></a>
-   <a class="ah-act i4" href="#Biblioteca"><span class="ah-i4"><img src="/static/assets/home/act-biblioteca-nobg.png" alt=""></span><b>Biblioteca</b></a>
-  </section>
- </div>
- </div>`;
+ return INICIO_HTML.replace('<span id="nom">abdiel</span>',`<span id="nom">${esc(name)}</span>`)
+  .replace('<input id="meta"','<input id="meta" value="'+esc(goal)+'"');
 }
 
 function bindHomeSimple(){
- const mascot=$('#ah-mascot'),say=$('#ah-say');
- const hablar=t=>{if(!say)return;say.textContent=t;if(!mascot)return;mascot.classList.remove('ah-bounce');void mascot.offsetWidth;mascot.classList.add('ah-bounce');};
- if(mascot&&say){
-  const frases=['¡Hola! Soy Allen 🐵','¡Qué bueno verte!','¿Aprendemos algo?','¡Tú puedes!'];let k=0;
-  mascot.querySelector('img').onclick=()=>hablar(frases[k++%frases.length]);
- }
- const ask=$('#home-question');
- if(ask)ask.onsubmit=e=>{
-  e.preventDefault();
-  const value=$('#home-input').value.trim();
-  if(!value){hablar('¡Escríbeme algo!');return;}
-  const exam=detectExamIntent(value);
-  if(exam){try{sessionStorage.setItem('allen-plan-prefill',JSON.stringify(exam));}catch{}hablar('¡Vamos a organizar ese examen!');go('Plan Allen');return;}
-  hablar('¡Buena pregunta! Pensemos juntos…');
-  pendingPrompt=value;go('Preguntar');
- };
- const goal=$('#ah-goal-input');
- const save=$('#ah-goal-save');
- const steps=[...content.querySelectorAll('[data-step]')];
- if(save)save.onclick=()=>{
-  try{
-   localStorage.setItem('allen-goal-'+state.profile,goal.value.trim());
-   localStorage.setItem('allen-steps-'+state.profile,JSON.stringify(steps.map(i=>i.value.trim())));
-  }catch{}
-  hablar(goal.value.trim()?'¡Meta guardada! Vamos por ella 💪':'¿Qué quieres lograr hoy?');
- };
- content.querySelectorAll('.ah-star').forEach(button=>button.onclick=()=>{
-  const value=Number(button.dataset.star);
-  let current=0;try{current=Number(localStorage.getItem('allen-stars-'+state.profile))||0;}catch{}
-  current=value<=current?value-1:value;
+ const say=text=>toast(text);
+ // Estrellas: guarda los pasos conseguidos y marca la racha de 5.
+ const stars=[...content.querySelectorAll('.sb')];
+ const paint=n=>stars.forEach((b,i)=>{const lit=i<n;b.classList.toggle('on',lit);b.setAttribute('aria-pressed',String(lit));b.textContent=lit?'★':'☆';});
+ let current=0;try{current=Number(localStorage.getItem('allen-stars-'+state.profile))||0;}catch{}
+ paint(current);
+ stars.forEach((button,index)=>button.onclick=()=>{
+  current=index+1<=current?index:index+1;
   try{localStorage.setItem('allen-stars-'+state.profile,String(current));}catch{}
-  content.querySelectorAll('.ah-star').forEach(other=>{
-   const on=Number(other.dataset.star)<=current;
-   other.classList.toggle('on',on);other.setAttribute('aria-pressed',String(on));
-  });
-  hablar(current===5?'¡Lo lograste todo! 🎉':current?`¡Muy bien! ${current} de 5`:'¡Sigamos!');
+  paint(current);
+  say(current===5?'¡Lo lograste todo! 🎉':current?`¡Muy bien! ${current} de 5`:'¡Sigamos!');
  });
+ // Meta del día.
+ const meta=$('#meta');
+ if(meta){
+  meta.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();meta.blur();say(meta.value.trim()?'¡Meta guardada! Vamos por ella 💪':'¿Qué quieres lograr hoy?');}});
+  meta.addEventListener('blur',()=>{if(meta.value.trim()){try{localStorage.setItem('allen-goal-'+state.profile,meta.value.trim());}catch{}}});
+ }
+ // Pregunta del héroe.
+ const ask=content.querySelector('form.ask');
+ if(ask)ask.addEventListener('submit',e=>{
+  e.preventDefault();
+  const value=($('#q')?.value||'').trim();
+  if(!value){say('¡Escríbeme algo!');return;}
+  const exam=detectExamIntent(value);
+  if(exam){try{sessionStorage.setItem('allen-plan-prefill',JSON.stringify(exam));}catch{}go('Plan Allen');return;}
+  pendingPrompt=value;go('Preguntar');
+ });
+ if($('#go')&&ask)$('#go').addEventListener('click',()=>ask.requestSubmit());
+ // Enlaces de las tarjetas: usan los nombres reales de las páginas.
+ const routes={aprender:'Aprender',practicar:'Practicar',biblioteca:'Biblioteca',progreso:'Progreso',recomienda:'Practicar'};
+ content.querySelectorAll('a.sh').forEach(link=>link.addEventListener('click',e=>{
+  e.preventDefault();
+  const target=routes[(link.getAttribute('href')||'').replace('#','')];
+  if(target)go(target);
+ }));
 }
 
 let selectedSubject='Matemáticas';
