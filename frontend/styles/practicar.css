@@ -1,4 +1,4 @@
-.practicar .pr1{position:relative;overflow:hidden;min-height:1180px;font-family:Nunito,sans-serif;font-weight:600;color:#4A2511;background:#D9F3EE}
+.practicar .pr1{position:relative;overflow:hidden;min-height:calc(100vh - 96px);width:100%;font-family:Nunito,sans-serif;font-weight:600;color:#4A2511;background:#D9F3EE}
 .practicar .pr2{position:absolute;left:calc(50% - 570px);top:60px;width:150px;height:63px}
 .practicar .pr3{position:absolute;left:calc(50% - -490px);top:130px;width:150px;height:63px}
 .practicar .pr4{position:absolute;left:calc(50% - 590px);top:520px;width:150px;height:63px}
@@ -19,7 +19,7 @@
 .practicar .pr19{padding:12px 18px}
 .practicar .pr20{padding:12px 18px;border-radius:22px;background:#FF7A1A;box-shadow:0 3px 0 #C24A00}
 .practicar .pr21{min-width:48px;height:48px;border:0;border-radius:24px;background:#FFE0BD;color:#4A2511;font-weight:800}
-.practicar .pr22{position:relative;max-width:900px;margin:0 auto;padding:8px 20px 170px;display:flex;flex-direction:column;gap:28px}
+.practicar .pr22{position:relative;width:100%;max-width:1120px;margin:0 auto;padding:8px 20px 170px;display:flex;flex-direction:column;gap:28px}
 .practicar .pr23{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:20px;position:relative;padding:36px 60px}
 .practicar .pr24{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .practicar .pr25{position:relative;flex:1 1 360px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
@@ -45,7 +45,7 @@
 .practicar .pr45{height:160px;display:flex;align-items:center;max-width:100%}
 .practicar .pr46{width:230px;max-width:100%;height:auto}
 .practicar .pr47{text-align:center;font-size:14px}
-.practicar{position:relative;overflow:hidden;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:#4A2511;background:#D9F3EE;margin:-8px -24px -40px;padding:8px 24px 0}
+.practicar{position:relative;overflow:hidden;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:#4A2511;background:#D9F3EE;margin:-8px -40px -40px;padding:0;min-height:100vh}
 .practicar a{color:#4A2511;text-decoration:none}
 .practicar button{font:inherit;cursor:pointer}
 .practicar h1,.practicar h2{font-family:'Baloo 2',system-ui,sans-serif;margin:0;line-height:1.15}
@@ -61,3 +61,12 @@
 
 body.page-practicar .allen-footer{display:none}
 body.page-practicar #content{padding-left:0;padding-right:0}
+
+body.page-practicar #content{max-width:none;width:100%}
+body.page-practicar main{max-width:none}
+
+/* Dos tarjetas grandes arriba y tres pequeñas abajo, como el diseño original,
+   pero ocupando el ancho completo de la ventana. */
+.practicar section[aria-label="Formas de practicar"]>.flota:nth-child(1),
+.practicar section[aria-label="Formas de practicar"]>.flota:nth-child(2){flex:1 1 520px}
+.practicar section[aria-label="Formas de practicar"]>.flota:nth-child(n+3){flex:1 1 320px}
