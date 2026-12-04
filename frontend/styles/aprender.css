@@ -4,7 +4,11 @@
 
 .aprender{--ink:#4A2511;--orange:#FF7A1A;--orange-d:#C24A00;--cream:#FFF7EC;--line:#F3C79A}
 .aprender *{box-sizing:border-box}
-.aprender{background-color:var(--cream);color:var(--ink);font:700 18px/1.4 Nunito,system-ui,sans-serif;min-height:100%;position:relative;overflow:hidden}
+.aprender{background:
+radial-gradient(560px 440px at 6% 10%,#FFE2BE 0,transparent 70%),
+radial-gradient(600px 480px at 96% 40%,#FFF0B5 0,transparent 70%),
+radial-gradient(560px 440px at 12% 90%,#CBEFE7 0,transparent 70%),
+var(--cream);background-attachment:local;color:var(--ink);font:700 18px/1.4 Nunito,system-ui,sans-serif;min-height:100%;position:relative;overflow:hidden;margin:-8px -24px -40px;padding:8px 24px 0}
 .aprender h1,.aprender h2{font-family:"Baloo 2","Trebuchet MS",sans-serif;margin:0;line-height:1.1;font-weight:800}
 .aprender a{color:inherit;text-decoration:none}
 .aprender button,.aprender input{font:inherit;color:inherit}
@@ -12,24 +16,31 @@
 .aprender :focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .aprender h1:focus{outline:none}
 .aprendre{}
-.aprender .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:16px 24px 56px;display:flex;flex-direction:column;gap:34px}
+.aprender .wrap{position:relative;z-index:1;width:100%;max-width:none;margin:0;padding:0 0 40px;display:flex;flex-direction:column;gap:34px}
 .aprender .top{display:none} /* la barra de navegación de la app ya existe */
-.aprender .hero{position:relative;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:16px;padding:34px 52px;background:var(--orange);clip-path:polygon(52px 0,calc(100% - 52px) 0,100% 50%,calc(100% - 52px) 100%,52px 100%,0 50%)}
-.aprender .hero>div{position:relative}
-.aprender .hero .txt{flex:1 1 300px;min-width:0display:flex;flex-direction:column;gap:18px}
-.aprender .hero h1{font-size:clamp(30px,3vw,42px)}
+.aprender .hero{position:relative;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:24px;padding:44px 72px;background:var(--orange);clip-path:polygon(52px 0,calc(100% - 52px) 0,100% 50%,calc(100% - 52px) 100%,52px 100%,0 50%)}
+.aprender .hero>div{position:relative;z-index:1}
+.aprender .hero .hd{position:absolute;z-index:0;pointer-events:none}
+.aprender .hero .hs{position:absolute;z-index:0;width:130px;height:130px;background:center/contain no-repeat;filter:brightness(0) invert(1);opacity:.2;pointer-events:none}
+.aprender .hero .hs.pl{background-image:url(/static/assets/aprender/sil-pl.webp)}
+.aprender .hero .hs.pp{background-image:url(/static/assets/aprender/sil-pp.webp)}
+.aprender .hw{position:relative}
+.aprender .hero .txt{flex:1 1 420px;min-width:0display:flex;flex-direction:column;gap:18px}
+.aprender .hero h1{font-size:clamp(34px,4.4vw,62px);text-align:left}
 .aprender .pill{display:inline-block;align-self:flex-start;background:#fff;border-radius:99px;padding:6px 20px;font:800 clamp(19px,1.9vw,25px) "Baloo 2",sans-serif;color:var(--orange-d);box-shadow:0 5px 0 #FFD5A8}
-.aprender .ask{margin:0;display:flex;gap:8px;padding:6px;border-radius:99px;background:#fff;box-shadow:0 8px 0 #FFD5A8}
+.aprender .ask{margin:0;width:100%;max-width:640px;display:flex;gap:8px;padding:6px;border-radius:99px;background:#fff;box-shadow:0 8px 0 #FFD5A8}
 .aprender .ask input{flex:1;min-width:110px;min-height:60px;padding:0 22px;border:0;border-radius:99px;background:none;font-size:20px}
 .aprender .ask button{min-height:60px;padding:0 30px;border:0;border-radius:99px;background:#FFD23F;box-shadow:0 5px 0 #C99A00;font:800 22px "Baloo 2",sans-serif}
 .aprender .ask button:active,.aprender .go:active,.aprender .save:active{transform:translateY(4px);box-shadow:none}
-.aprender .mas{flex:0 1 270px;min-width:220px;display:grid;place-items:center}
+.aprender .mas{flex:0 1 320px;min-width:240px;display:grid;place-items:center}
 .aprender .mas img{width:100%;position:relative}
 .aprender .steps{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
 .aprender .steps div{display:flex;align-items:center;gap:12px;font:800 22px "Baloo 2",sans-serif}
 .aprender .steps b{width:46px;height:46px;display:grid;place-items:center;background:var(--orange);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);font-size:24px}
 .aprender .steps i{width:40px;height:0;border-top:4px dotted #FF9440}
-.aprender .sec{display:flex;flex-direction:column;gap:20px}
+.aprender .sec{position:relative;display:flex;flex-direction:column;gap:20px}
+.aprender .sec{isolation:isolate}
+.aprender .sec>*{position:relative;z-index:1}
 .aprender .sec h2{font-size:38px;color:var(--ink)}
 .aprender .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px}
 .aprender .tl{display:flex;align-items:center;gap:16px;padding:22px 52px 22px 24px;background:var(--orange);clip-path:polygon(0 0,100% 0,calc(100% - 30px) 50%,100% 100%,0 100%);font-size:17px;line-height:1.25;transition:transform .15s;border:0;text-align:left;color:var(--ink)}
@@ -65,7 +76,7 @@
 .aprender .deco .fall{position:absolute;left:var(--left);top:-40px;width:var(--width);color:inherit;animation:ap-fall linear infinite;animation-duration:var(--animation-duration);animation-delay:var(--animation-delay);--dx:var(--dx)}
 .aprender .deco .comet{position:absolute;left:-8%;width:130px;height:4px;border-radius:4px;rotate:30deg;opacity:0;background:linear-gradient(90deg,transparent,var(--c));animation:ap-com 12s ease-in infinite;animation-delay:var(--animation-delay)}
 .aprender .deco .comet::after{content:"";position:absolute;right:-2px;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
-.aprender .deco .sil{position:absolute;left:var(--left);top:var(--top);right:var(--right);bottom:var(--bottom);width:var(--width);height:var(--height);background:center/contain no-repeat;animation:ap-flo 8s ease-in-out infinite;rotate:var(--rotate)}
+.aprender .deco .sil{position:fixed;z-index:0;left:var(--left);top:var(--top);right:var(--right);bottom:var(--bottom);width:var(--width);height:var(--height);background:center/contain no-repeat;animation:ap-flo 8s ease-in-out infinite;rotate:var(--rotate)}
 .aprender .deco .sil.pl{animation-duration:9s;animation-delay:-5s;background-image:url(/static/assets/aprender/sil-pl.webp)}
 .aprender .deco .sil.pp{animation-duration:10s;animation-delay:-3s;background-image:url(/static/assets/aprender/sil-pp.webp)}
 .aprender .deco .sil.pc{animation-duration:11s;animation-delay:-1s;background-image:url(/static/assets/aprender/sil-pc.webp)}
@@ -127,10 +138,7 @@
 .aprender .deco .apd46{--top:4%;--animation-delay:0s}
 .aprender .deco .apd47{--top:22%;--animation-delay:-4s}
 .aprender .deco .apd48{--top:10%;--animation-delay:-8s}
-.aprender .deco .apd49{--left:2%;--top:16%;--width:120px;--height:120px;--transform:rotate(-10deg)}
-.aprender .deco .apd50{--top:30%;--right:2%;--width:130px;--height:130px;--transform:rotate(8deg)}
-.aprender .deco .apd51{--left:5%;--bottom:6%;--width:120px;--height:120px;--transform:rotate(6deg)}
-.aprender .deco .apd52{--right:6%;--bottom:5%;--width:130px;--height:130px;--transform:rotate(-8deg)}.aprender .aph1{left:3%;bottom:-18px;rotate:-12deg}
+.aprender .aph1{left:3%;bottom:-18px;rotate:-12deg}
 .aprender .aph2{left:38%;top:-26px;width:100px;height:100px;rotate:12deg}
 .aprender .aph3{left:9%;top:14%;width:26px;color:#FFD23F}
 .aprender .aph4{left:50%;bottom:10%;width:20px;color:#FFD23F}
