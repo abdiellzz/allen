@@ -246,10 +246,10 @@ async function homeSimple(){
    <img class="ah-peek" src="/static/assets/home/allen-sit-nobg.png" alt="">
   </section>
   <section class="ah-acts" aria-label="Elige una actividad">
-   <a class="ah-act" href="#Aprender"><span class="ah-i1"><img src="/static/assets/home/act-aprender-nobg.png" alt=""></span><b>Aprender</b></a>
-   <a class="ah-act" href="#Practicar"><span class="ah-i2"><img src="/static/assets/home/act-practicar-nobg.png" alt=""></span><b>Quiz</b></a>
-   <a class="ah-act" href="#Tarjetas"><span class="ah-i3"><img src="/static/assets/home/act-tarjetas-nobg.png" alt=""></span><b>Tarjetas</b></a>
-   <a class="ah-act" href="#Biblioteca"><span class="ah-i4"><img src="/static/assets/home/act-biblioteca-nobg.png" alt=""></span><b>Biblioteca</b></a>
+   <a class="ah-act i1" href="#Aprender"><span class="ah-i1"><img src="/static/assets/home/act-aprender-nobg.png" alt=""></span><b>Aprender</b></a>
+   <a class="ah-act i2" href="#Practicar"><span class="ah-i2"><img src="/static/assets/home/act-practicar-nobg.png" alt=""></span><b>Quiz</b></a>
+   <a class="ah-act i3" href="#Tarjetas"><span class="ah-i3"><img src="/static/assets/home/act-tarjetas-nobg.png" alt=""></span><b>Tarjetas</b></a>
+   <a class="ah-act i4" href="#Biblioteca"><span class="ah-i4"><img src="/static/assets/home/act-biblioteca-nobg.png" alt=""></span><b>Biblioteca</b></a>
   </section>
  </div>
  </div>`;
