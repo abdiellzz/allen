@@ -269,12 +269,89 @@ async function render(){
   const group=['Quiz','Matemáticas','Tarjetas'].includes(state.page)?'Practicar':['Tutor','Explicar','Resumir','Aprende IA','Futuro','Idiomas','Programación'].includes(state.page)?'Aprender':state.page;
   document.querySelectorAll('#nav [data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===group);if(b.dataset.page===group)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   window.scrollTo({top:0,behavior:'instant'});
-  const binds={Guardado:bindSaved,Inicio:bindHome,Aprender:bindLearn,Cursos:()=>bindCourses(content,{api,profileId:state.profile,toast,go}),'Teacher Studio':()=>bindTeacherStudio(content,{api,profileId:state.profile,toast}),'Plan Allen':()=>bindPlanAllen(content,{api,profileId:state.profile,profile:profile(),go,toast}),Practicar:bindHome,Aventura:()=>bindAdventureContinuity(content,state.profile,{api,toast,refresh:()=>render()}),Perfil:bindProfile,Quiz:bindQuiz,Matemáticas:bindQuiz,Biblioteca:bindLibrary,Tarjetas:bindCards,Progreso:bindProgress,Docente:bindProgress,Configuración:bindSettings,Privacidad:bindPrivacy};
+  const binds={Guardado:bindSaved,Inicio:bindHomeSimple,Aprender:bindLearn,Cursos:()=>bindCourses(content,{api,profileId:state.profile,toast,go}),'Teacher Studio':()=>bindTeacherStudio(content,{api,profileId:state.profile,toast}),'Plan Allen':()=>bindPlanAllen(content,{api,profileId:state.profile,profile:profile(),go,toast}),Practicar:bindHome,Aventura:()=>bindAdventureContinuity(content,state.profile,{api,toast,refresh:()=>render()}),Perfil:bindProfile,Quiz:bindQuiz,Matemáticas:bindQuiz,Biblioteca:bindLibrary,Tarjetas:bindCards,Progreso:bindProgress,Docente:bindProgress,Configuración:bindSettings,Privacidad:bindPrivacy};
   await (binds[state.page]||bindChat)();
   if(epoch===pageEpoch&&navigationFocusPending){navigationFocusPending=false;focusPageHeading();}
  }catch(error){if(epoch===pageEpoch){navigationFocusPending=false;content.setAttribute('aria-busy','false');content.innerHTML=`<section class="panel global-error" role="alert">${AllenMascot('error')}<div><span class="eyebrow">ALGO NO CARGÓ BIEN</span><h1>Volvamos a intentarlo</h1><p>No pudimos preparar esta página. Tus datos locales no se borraron.</p><div class="row"><button class="primary" id="retry-page">Reintentar</button><button data-page="Inicio">Volver al inicio</button></div><details><summary>Ver detalles técnicos</summary><p>${esc(error.message)}</p></details></div></section>`;$('#retry-page')?.addEventListener('click',()=>render());}}
 }
 async function home(){
+ return homeSimple();
+}
+
+// Inicio simple: héroe naranja, cuatro actividades grandes y la meta del día.
+async function homeSimple(){
+ const [progress,memory]=await Promise.all([api('/progress?profile_id='+state.profile),api('/memory?profile_id='+state.profile)]);
+ const name=profile().name||'';
+ const minutes=Math.round((progress?.minutes||0))||Number(progress?.today_minutes||0)||0;
+ const xp=Number(progress?.xp||0)||0;
+ const streak=Number(progress?.streak||0)||0;
+ let stars=0;try{stars=Number(localStorage.getItem('allen-stars-'+state.profile))||0;}catch{}
+ const goal=memory?.daily_goal||'';
+ return `<div class="allen-home home-shell">
+ <section class="ah-hero">
+  <div class="ah-txt">
+   <h1>¡Hola, ${esc(name)}!</h1>
+   <span class="ah-pill">¿Jugamos a aprender?</span>
+   <form class="ah-ask" id="home-question"><label class="sr-only" for="home-input">Pregúntale algo a Allen</label><input id="home-input" maxlength="12000" placeholder="Pregúntale algo a Allen…"><button type="submit">¡Vamos!</button></form>
+  </div>
+  <div class="ah-mascot" id="ah-mascot"><span class="ah-say" id="ah-say"></span><img src="/static/assets/home/allen-hero.webp" alt="Allen, tu mono compañero"></div>
+ </section>
+ <section class="ah-acts" aria-label="Elige una actividad">
+  <a class="ah-act" href="#Aprender"><span class="ah-c1"><img src="/static/assets/home/act-aprender.webp" alt=""></span><b>Aprender</b></a>
+  <a class="ah-act" href="#Practicar"><span class="ah-c2"><img src="/static/assets/home/act-practicar.webp" alt=""></span><b>Practicar</b></a>
+  <a class="ah-act" href="#Tarjetas"><span class="ah-c3"><img src="/static/assets/home/act-tarjetas.webp" alt=""></span><b>Tarjetas</b></a>
+  <a class="ah-act" href="#Biblioteca"><span class="ah-c4"><img src="/static/assets/home/act-biblioteca.webp" alt=""></span><b>Biblioteca</b></a>
+ </section>
+ <section class="ah-day" aria-label="Tu aventura de hoy">
+  <div><h2>Tu aventura de hoy</h2><p class="ah-goal">¡Cada estrella es un paso! Toca una cuando lo logres.</p>
+   <div class="ah-stars" id="ah-stars">${[1,2,3,4,5].map(i=>`<button type="button" class="ah-star${i<=stars?' on':''}" data-star="${i}" aria-label="Paso ${i}" aria-pressed="${i<=stars}">★</button>`).join('')}</div></div>
+  <div><label for="ah-goal-input">¿Qué quieres lograr hoy?</label><input id="ah-goal-input" maxlength="120" value="${esc(goal)}" placeholder="Ej.: repasar matemáticas"><button type="button" class="ah-save" id="ah-goal-save">Guardar mi meta</button>
+   <p class="ah-progress-note">${minutes} min hoy · ${xp} XP · ${streak} día${streak===1?'':'s'} seguido${streak===1?'':'s'}</p></div>
+  <div class="ah-sit"><img src="/static/assets/home/allen-sit.webp" alt="Allen esperando tu meta"></div>
+ </section>
+ </div>`;
+}
+
+function bindHomeSimple(){
+ const mascot=$('#ah-mascot'),say=$('#ah-say');
+ if(mascot&&say){
+  const frases=['¡Hola! Soy Allen 🐵','¡Qué bueno verte!','¿Aprendemos algo?','¡Tú puedes!'];let k=0;
+  const hablar=t=>{say.textContent=t;mascot.classList.remove('ah-bounce');void mascot.offsetWidth;mascot.classList.add('ah-bounce');};
+  mascot.querySelector('img').onclick=()=>hablar(frases[k++%frases.length]);
+ }
+ const ask=$('#home-question');
+ if(ask)ask.onsubmit=e=>{
+  e.preventDefault();
+  const value=$('#home-input').value.trim();
+  if(!value){if(say)say.textContent='¡Escríbeme algo!';return;}
+  if(say)say.textContent='¡Buena pregunta! Pensemos juntos…';
+  pendingPrompt=value;go('Preguntar');
+ };
+ const starButtons=content.querySelectorAll('.ah-star');
+ const starKey='allen-stars-'+state.profile;
+ starButtons.forEach(button=>button.onclick=()=>{
+  const value=Number(button.dataset.star);
+  let current=0;try{current=Number(localStorage.getItem(starKey))||0;}catch{}
+  current=value<=current?value-1:value;
+  try{localStorage.setItem(starKey,String(current));}catch{}
+  starButtons.forEach(other=>{
+   const on=Number(other.dataset.star)<=current;
+   other.classList.toggle('on',on);other.setAttribute('aria-pressed',String(on));
+  });
+  if(say)say.textContent=current===5?'¡Lo lograste todo! 🎉':current?`¡Muy bien! ${current} de 5`:'¡Sigamos!';
+ });
+ const save=$('#ah-goal-save');
+ if(save)save.onclick=()=>guarded(async()=>{
+  const value=$('#ah-goal-input').value.trim();
+  if(!value){if(say)say.textContent='¿Qué quieres lograr?';return;}
+  const saved=await saveMemory({daily_goal:value,set_goal:true});
+  profile().memory=saved;
+  toast('Meta guardada. Vamos por ella.');
+  if(say)say.textContent='¡Meta guardada! Vamos por ella 💪';
+ });
+}
+
+async function homeDetailed(){
  const [rows,memory,progress,continuityData]=await Promise.all([api('/conversations?profile_id='+state.profile),api('/memory?profile_id='+state.profile),api('/progress?profile_id='+state.profile),api('/continuity?profile_id='+state.profile)]);
  const continuity=continuityPanel(continuityData),recommendation=recommendationPanel(continuityData),reviews=reviewPanel(continuityData),mastery=masteryPanel(continuityData);
  const activity=continuityData?.current_activity;
