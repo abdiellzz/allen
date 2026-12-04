@@ -4,6 +4,17 @@ Todos los cambios relevantes de ALLEN se documentan aquí.
 
 ## [Unreleased]
 
+### Limpieza y depuración profunda (2026-12-03)
+- Inicio vuelve a detectar «tengo examen de…» y a enviar la pregunta a Preguntar; se elimina el binding duplicado que ya no se usaba.
+- Un `localStorage` dañado (pasos de la libreta) ya no deja la pantalla en blanco.
+- Progreso: se restaura el recomendador que faltaba, «1 día» en singular, las materias sin tiempo dejan de aparecer con 0 min y los segundos sueltos muestran «<1 min».
+- Método Allen vuelve a renderizar en lugar de caer en el chat.
+- Cualquier fallo de render queda contenido: la vista anterior no se pierde y el título enfocado no dibuja un anillo.
+- Base de datos: PRAGMAs una sola vez por conexión, `one()` no carga toda la tabla, la semana de progreso se limita a 7 días y se añaden índices para sesiones, quizzes, guardados y conversaciones.
+- API: los endpoints de conversaciones y tarjetas validan el perfil antes de tocar datos; los nombres se recortan y ya no se acepta uno en blanco.
+- Se eliminan importaciones, módulos y CSS sin uso (`components/continuity.js`, `backend/mobile_tutor.py`, utilidades huérfanas).
+- CSP sin excepciones: los últimos `style=` en línea (cometas decorativos y patrones de la portada) pasan a clases CSS.
+
 ### Plataforma
 - Se elimina por completo la versión para celular y Android. El repositorio, las pruebas, la documentación y la distribución contienen únicamente la aplicación web de escritorio.
 - Se elimina también el sitio público estático (`public/`), su configuración y el proyecto de Vercel que lo publicaba. Ya no hay landing, páginas públicas ni una segunda preview: solo queda la herramienta funcional de ALLEN.
