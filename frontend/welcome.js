@@ -13,13 +13,10 @@ async function boot(){
     const data=await response.json();
     token=data.token||'';
     const profiles=data.profiles||[];
-    if(!profiles.length)return;
-    let remembered=1;
-    try{remembered=Number(localStorage.getItem('allen-active-profile'))||profiles[0].id;}catch{}
-    const active=profiles.find(profile=>profile.id===remembered)||profiles[0];
-    // Only skip the welcome screen when the student using this device already
-    // has a name; otherwise the placeholder profile asks for it here.
-    placeholderProfile=active.id;
+    placeholderProfile=profiles.length?profiles[0].id:0;
+    // Deleting the profile leaves the old name in the field otherwise.
+    const remembered=Number(localStorage.getItem('allen-active-profile')||0);
+    if(remembered&&!profiles.some(profile=>profile.id===remembered))input.value='';
   }catch{}
 }
 

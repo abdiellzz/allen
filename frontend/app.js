@@ -481,10 +481,20 @@ async function profilePage(){
   <div class="v2-profile-identity">${studentAvatar()}<div><span class="eyebrow">PERFIL LOCAL</span><h2>${esc(profile().name)}</h2><p>${esc(profile().level)}</p></div></div>
   <img src="/static/assets/allen-study.svg" alt="Allen estudiando">
   <div><span class="eyebrow">INTERESES</span><div class="v2-interest-tags">${interests.length?interests.map(x=>`<span>${esc(x)}</span>`).join(''):'<span>Añade intereses para personalizar tus sugerencias</span>'}</div></div>
- </section>`+doc.querySelector('#profile-form').parentElement.outerHTML+memoryForm(profile().memory)+`
+ <section class="panel"><div class="row spaced"><div><h2>Eliminar este perfil</h2><p class="muted">Se borran el nombre, el progreso y las conversaciones de este dispositivo. Allen volverá a pedir tu nombre.</p></div><button type="button" id="delete-profile">Eliminar perfil</button></div></section>`+doc.querySelector('#profile-form').parentElement.outerHTML+memoryForm(profile().memory)+`
  <section class="panel"><div class="row spaced"><div><span class="eyebrow">TU CAMINO</span><h2>Aprendizaje personal, sin rankings.</h2></div><button data-page="Progreso">Ver progreso completo</button></div><p>Nivel actual: <b>${esc(progress.level)}</b></p>${stats(progress)}<p class="muted">Tus perfiles viven en este dispositivo y no requieren correo, teléfono ni cuenta en la nube.</p></section>`;
 }
-function bindProfile(){bindSettings();bindMemory();}
+function bindProfile(){bindSettings();bindMemory();
+ if($('#delete-profile'))$('#delete-profile').onclick=()=>{
+  if(!confirm('¿Eliminar el perfil '+profile().name+' y todos sus datos? Allen volverá a pedir tu nombre.'))return;
+  guarded(async()=>{
+   await api('/profiles/'+state.profile,'DELETE');
+   try{localStorage.removeItem('allen-active-profile');localStorage.removeItem('allen-named');}catch{}
+   try{sessionStorage.clear();}catch{}
+   location.replace('/welcome');
+  });
+ };
+}
 function bindSettings(){
  if($('#license-renew-file'))$('#license-renew-file').onchange=e=>guarded(async()=>{
   const file=e.target.files?.[0];if(!file)return;
@@ -507,7 +517,7 @@ function bindSettings(){
  if($('#db-health'))refreshRecovery().catch(()=>{});
 }
 function privacyPage(){return heading('Tu aprendizaje te pertenece','Sin cuentas en la nube. Sin anuncios. Sin seguimiento.')+`<section class="panel reading"><h2>Allen funciona dentro de este dispositivo.</h2><p>No necesitamos enviar tus conversaciones a Internet. El modelo se consulta exclusivamente por una dirección local; no usamos fuentes, imágenes ni scripts de una CDN.</p><h2>Tú eliges qué guardar</h2><p>Tu información educativa permanece local. El historial se conserva ${state.settings.retention_days} días como máximo, con limpieza al iniciar o consultar conversaciones. Si desactivas «Guardar historial», se borran las conversaciones guardadas de todos los perfiles. La conversación en pantalla dura hasta recargar o limpiarla.</p><p>Los perfiles, resultados, tarjetas y progreso permanecen hasta que los elimines. En Windows se guardan en %LOCALAPPDATA%\\ALLEN, fuera de la carpeta del proyecto y de OneDrive. Quien tenga acceso a tu cuenta de Windows puede acceder a estos datos; los perfiles no son cuentas protegidas por contraseña.</p><h2>Aprender con cuidado</h2><p>Allen usa reglas educativas y filtros básicos. Pueden cometer errores o no detectar una pregunta peligrosa. No sustituyen la supervisión de una persona adulta ni un servicio de ayuda profesional. Para temas importantes, consulta a tu docente o una fuente de confianza.</p><h2>Sobre la conexión</h2><p>El navegador informa si hay red; no comprobamos Internet mediante servicios externos. La instalación inicial y la descarga del modelo sí requieren conexión. Después, los módulos locales funcionan sin ella.</p><button data-page="Configuración">Cambiar mis preferencias</button></section><section class="panel"><h2>Eliminar todos mis datos</h2><p class="muted">Elimina el perfil activo «${esc(profile().name)}», sus conversaciones, memoria educativa, respuestas guardadas, tarjetas, quizzes, sesiones y progreso. También se eliminan tus bibliotecas importadas. Los otros perfiles y las lecturas incluidas con ALLEN se conservan.</p><button class="danger" id="erase-profile">Eliminar todos mis datos de este perfil</button><p class="muted">No se pueden retirar copias de seguridad que hayas hecho por separado.</p></section>`;}
-function bindPrivacy(){$('#erase-profile').onclick=()=>{if(confirm('¿Eliminar definitivamente el perfil '+profile().name+' y todos sus datos?'))guarded(async()=>{await api('/profiles/'+state.profile,'DELETE');chat={messages:[],id:null,controller:null};quiz=null;await bootstrap();go('Inicio');toast('Los datos del perfil se eliminaron.');});};}
+function bindPrivacy(){$('#erase-profile').onclick=()=>{if(confirm('¿Eliminar definitivamente el perfil '+profile().name+' y todos sus datos?'))guarded(async()=>{await api('/profiles/'+state.profile,'DELETE');chat={messages:[],id:null,controller:null};quiz=null;try{localStorage.removeItem('allen-active-profile');}catch{};location.replace('/welcome');});};}
 
 function showWelcome(){content.innerHTML=welcome();$('#welcome-form').onsubmit=e=>{e.preventDefault();guarded(async()=>{const p=profile();const updated=await api('/profiles/'+p.id,'PUT',{name:$('#welcome-name').value,age:p.age,level:p.level,avatar:p.avatar});state.profiles=state.profiles.map(old=>old.id===p.id?updated:old);updateProfiles();toast('¡Mucho gusto, '+updated.name+'!');if(state.page==='Inicio'){navigationFocusPending=true;await render();}else go('Inicio');});};}
 async function saveMemory(values){const memory=await api('/memory?profile_id='+state.profile);const saved=await api('/memory?profile_id='+state.profile,'PUT',{preferences:memory.preferences,interests:memory.interests,daily_goal:memory.daily_goal,...values});profile().memory=saved;return saved;}
