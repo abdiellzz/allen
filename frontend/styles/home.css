@@ -91,18 +91,27 @@
 .ah-save:active{transform:translateY(4px);box-shadow:none}
 .ah-peek{position:absolute;right:-14px;bottom:-38px;width:136px;z-index:3;pointer-events:none}
 
-/* Actividades: monos grandes sin fondo, 2x2 */
-.ah-acts{display:grid;grid-template-columns:1fr 1fr;gap:48px 16px;justify-items:center;align-content:start}
+/* Actividades: formas descolocadas, como stickers sueltos */
+.ah-acts{
+  position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:52px 30px;align-items:center;justify-items:center;align-content:space-evenly;
+  align-self:stretch;padding:6px 10px 30px;
+}
 .ah-act{
   position:relative;display:flex;align-items:center;justify-content:center;
-  width:100%;max-width:340px;aspect-ratio:560/272;padding:0;background:none;
-  cursor:pointer;transition:transform .15s ease,filter .15s ease;
+  width:100%;max-width:300px;aspect-ratio:560/272;padding:0;background:none;
+  cursor:pointer;transition:transform .18s ease,filter .18s ease;
   filter:drop-shadow(0 8px 0 rgba(120,50,0,.28));
 }
+/* cada uno con su tamaño, giro y altura para que no queden en fila */
+.ah-act:nth-child(1){rotate:-5deg;translate:6px 0;max-width:262px}
+.ah-act:nth-child(2){rotate:4deg;translate:-6px 22px;max-width:286px;z-index:2}
+.ah-act:nth-child(3){rotate:3deg;translate:14px -12px;max-width:268px}
+.ah-act:nth-child(4){rotate:-4deg;translate:-10px 10px;max-width:300px}
 /* forma del HTML como fondo de cada tarjeta */
 .ah-act::before{
   content:"";position:absolute;inset:0;background:center/100% 100% no-repeat;
-  transition:transform .15s ease;
+  transition:transform .18s ease;
 }
 .ah-act.i1::before{background-image:url('/static/assets/shapes/nube.svg')}
 .ah-act.i2::before{background-image:url('/static/assets/shapes/hoja.svg')}
@@ -115,18 +124,17 @@
   filter:drop-shadow(0 6px 0 rgba(60,20,0,.22));
 }
 .ah-act b{
-  position:absolute;bottom:-30px;left:50%;translate:-50% 0;white-space:nowrap;
-  font-size:clamp(20px,2.1vw,25px);color:#C24A00;background:#fff;
+  position:absolute;bottom:-28px;left:50%;translate:-50% 0;white-space:nowrap;
+  font-size:clamp(19px,2vw,24px);color:#C24A00;background:#fff;
   border-radius:99px;padding:4px 18px;box-shadow:0 4px 0 #FFD5A8;
 }
 .ah-act b::after{content:" ›";color:#FF7A1A}
-.ah-act:hover{transform:translateY(-4px)}
-.ah-act:hover::before{transform:scale(1.03)}
+.ah-act:hover{transform:translateY(-5px) scale(1.04);rotate:0deg}
+.ah-act:hover::before{transform:scale(1.02)}
 .ah-act:hover img{filter:drop-shadow(0 6px 0 rgba(60,20,0,.3));}
 .ah-act:hover b{background:#FF7A1A;color:#fff}
 .ah-act:hover b::after{color:#fff}
-.ah-act:active{transform:translateY(3px)}
-.ah-act:active::before{transform:scale(.99)}
+.ah-act:active{transform:translateY(3px) scale(.99)}
 .ah-act:focus-visible{outline:4px solid #4A2511;outline-offset:4px;border-radius:26px}
 
 @media(max-width:940px){
@@ -136,7 +144,10 @@
 }
 @media(max-width:700px){
   .ah-say{left:0;top:-10px;max-width:170px;font-size:17px}
-  .ah-acts{gap:22px 8px}
+  .ah-acts{gap:40px 12px;padding:0}
+  .ah-act:nth-child(n){rotate:0deg;translate:0 0;max-width:100%}
+  .ah-act:nth-child(1),.ah-act:nth-child(3){rotate:-3deg}
+  .ah-act:nth-child(2),.ah-act:nth-child(4){rotate:3deg}
   .ah-act img{width:54%}
   .ah-act b{font-size:16px;padding:2px 12px;bottom:-2px}
   .ah-hero{
