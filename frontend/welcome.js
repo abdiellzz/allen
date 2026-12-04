@@ -1,7 +1,7 @@
 const form=document.getElementById('welcome-form');
 const input=document.getElementById('welcome-name');
 const button=document.getElementById('welcome-submit');
-const error=document.getElementById('welcome-error');
+const error=document.getElementById('welcome-notice');
 
 let token='';
 
@@ -22,8 +22,8 @@ async function boot(){
 form.addEventListener('submit',async event=>{
   event.preventDefault();
   const name=input.value.trim();
-  error.hidden=true;
-  if(!name){input.focus();return;}
+  error.textContent='';
+  if(!name){error.textContent='Escribe tu nombre para continuar.';input.focus();return;}
   button.disabled=true;
   try{
     const response=await fetch('/api/profiles',{
@@ -40,12 +40,11 @@ form.addEventListener('submit',async event=>{
     location.replace('/');
   }catch(cause){
     error.textContent=cause.message;
-    error.hidden=false;
     button.disabled=false;
     input.focus();
   }
 });
 
-input.addEventListener('input',()=>{error.hidden=true;});
+input.addEventListener('input',()=>{error.textContent='';});
 boot();
 input.focus();
