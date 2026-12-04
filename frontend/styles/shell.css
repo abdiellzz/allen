@@ -13,11 +13,7 @@ body.allen-shell main{max-width:none;margin:0;padding:0}
 html{background:#FFF7EC}
 body.allen-shell{
   margin:0;min-height:100vh;display:flex;flex-direction:column;
-  background:
-    radial-gradient(560px 440px at 6% 8%,#FFE2BE 0,transparent 70%),
-    radial-gradient(600px 480px at 96% 42%,#FFF0B5 0,transparent 70%),
-    radial-gradient(560px 440px at 10% 92%,#CBEFE7 0,transparent 70%),
-    #FFF7EC !important;
+  background:#FFF7EC !important;
   background-attachment:fixed;
   color:#4A2511 !important;
   font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;

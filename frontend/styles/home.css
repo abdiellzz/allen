@@ -3,9 +3,7 @@
   display:flex;flex-direction:column;gap:26px;
   font-family:'Nunito',var(--rd-font,var(--font-body,'Nunito')),-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   color:var(--rd-ink,#4A2511);
-  background:radial-gradient(520px 400px at 8% 8%,#FFE2BE 0,transparent 70%),
-             radial-gradient(560px 440px at 96% 34%,#FFF0B5 0,transparent 70%),
-             radial-gradient(520px 400px at 12% 92%,#CBEFE7 0,transparent 70%);
+  background:#FFF7EC;
   border-radius:26px;padding:6px 4px 18px;
 }
 .allen-home h1,.allen-home h2,.allen-home .ah-pill,.allen-home .ah-act b,.allen-home .ah-save,.allen-home .ah-ask button{
@@ -55,25 +53,22 @@
 @keyframes ah-b{30%{transform:translateY(-18px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}
 
 /* Actividades grandes */
-.ah-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:30px 26px}
-.ah-act{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 236px}
+.ah-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 26px}
+.ah-act{display:flex;flex-direction:column;align-items:center;gap:10px;flex:0 0 210px}
 .ah-act span{
   display:grid;place-items:center;transition:transform .15s;
-  width:236px;height:118px;
-  background:center/100% 100% no-repeat;
-  filter:drop-shadow(0 6px 0 rgba(194,74,0,.55));
+  width:210px;height:170px;background:none;
 }
-.ah-act img{width:112px;height:112px;object-fit:contain;margin-top:-4px}
+.ah-act img{
+  width:170px;height:170px;object-fit:contain;
+  filter:drop-shadow(0 8px 0 rgba(194,74,0,.18));
+}
 .ah-act b{font-size:24px;color:var(--allen-home-ink,#3A1B08)}
 .ah-act:hover span{transform:scale(1.04) rotate(-2deg)}
-.ah-act span.ah-c1{background-image:url('/static/assets/shapes/nube.svg')}
-.ah-act span.ah-c2{background-image:url('/static/assets/shapes/hoja.svg')}
-.ah-act span.ah-c3{background-image:url('/static/assets/shapes/hexagono.svg')}
-.ah-act span.ah-c4{background-image:url('/static/assets/shapes/banana.svg')}
 @media(max-width:620px){
   .ah-act{flex:0 0 46%}
-  .ah-act span{width:100%;height:96px}
-  .ah-act img{width:78px;height:78px}
+  .ah-act span{width:100%;height:120px}
+  .ah-act img{width:120px;height:120px}
 }
 
 /* Día / progreso */
@@ -105,8 +100,8 @@
 @media(max-width:760px){
   .ah-hero{padding:24px 20px;border-radius:32px}
   .ah-act{flex:0 0 150px}
-  .ah-act span{width:150px;height:76px}
-  .ah-act img{width:64px;height:64px}
+  .ah-act span{width:150px;height:120px}
+  .ah-act img{width:118px;height:118px}
   .ah-act b{font-size:19px}
   .ah-day{padding:22px;border-radius:30px}
   .ah-sit{display:none!important}
