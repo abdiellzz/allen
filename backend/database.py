@@ -1,5 +1,6 @@
-import sqlite3
 import os
+import sqlite3
+import time
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -174,6 +175,12 @@ class Database:
         return Settings()
 
     def prune(self):
+        # Se invoca desde varias rutas de lectura; repetirlo en cada request
+        # era trabajo inútil (leer settings + 2 DELETE). Una vez cada 5 min basta.
+        now_ts = time.monotonic()
+        if now_ts - getattr(self, '_last_prune', 0.0) < 300:
+            return
+        self._last_prune = now_ts
         settings = self.settings()
         cutoff = (datetime.now(timezone.utc) - timedelta(days=settings.retention_days)).isoformat()
         self.execute('DELETE FROM conversations WHERE updated < ? OR ?=0', (cutoff, int(settings.save_history)))
