@@ -1,0 +1,37 @@
+/* ALLEN Fair mode shares the calm, high-clarity product language. */
+:root{--orange:var(--allen-accent);--line:var(--allen-border);--fair-ink:var(--allen-ink);--fair-muted:var(--allen-muted);--fair-green:var(--allen-brand)}
+body{background:var(--allen-canvas);color:var(--fair-ink);font-family:var(--allen-font-sans)}
+header{min-height:74px;border-bottom:1px solid var(--line)}
+.brand{color:var(--fair-green);letter-spacing:.04em}
+button,a.button,summary{border-color:var(--allen-border-strong);border-radius:12px;box-shadow:none}
+button:hover,a.button:hover{border-color:#9db8aa;transform:none}
+.primary{background:var(--fair-green);border-color:var(--fair-green)}
+.primary:hover{background:var(--allen-brand-hover)}
+h1{letter-spacing:-.035em;font-weight:820}
+h2{letter-spacing:-.02em}
+.eyebrow{color:var(--fair-green);letter-spacing:.13em}
+.panel,.tile,.bubble,.achievement{border-color:var(--line);border-radius:18px;box-shadow:none;background:var(--allen-surface)}
+.tile{background:var(--allen-surface)}
+.tile .icon{background:var(--allen-brand-soft);color:var(--fair-green);border-radius:13px}
+.panel{background:var(--allen-surface)}
+.options button{border-radius:13px;font-size:18px}
+.feedback{background:var(--allen-brand-soft);border-color:var(--fair-green);border-radius:12px}
+.bubble.user{background:var(--allen-brand-soft)}
+.badge{background:var(--allen-brand-soft);color:var(--fair-green)}
+.muted{color:var(--fair-muted)}
+:where(button,a,input,select,summary):focus-visible{outline:3px solid var(--allen-focus);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){button:hover,a.button:hover{transform:none}}
+
+/* Fair mode keeps its playful content on the shared, quieter surfaces. */
+.allen-refresh header{background:rgba(243,246,242,.92);border-bottom-color:var(--allen-border)}
+.allen-refresh .hero{background:linear-gradient(120deg,rgba(255,255,255,.96),rgba(248,250,247,.92)),radial-gradient(circle at 86% 12%,rgba(31,91,73,.10),transparent 36%);border-color:var(--allen-border);box-shadow:var(--allen-shadow-1)}
+.allen-refresh .tile{background:var(--allen-surface);border-color:var(--allen-border)}
+.allen-refresh .tile:hover{border-color:var(--allen-border-strong);box-shadow:var(--allen-shadow-2)}
+.allen-refresh .tile .icon{background:var(--allen-brand-soft);color:var(--allen-brand)}
+.allen-refresh .allen-refresh-launcher,.allen-refresh .allen-explore-art,.allen-refresh .allen-learning-path{background:var(--allen-surface);border-color:var(--allen-border);box-shadow:var(--allen-shadow-1)}
+.allen-refresh .allen-explore-copy{background:linear-gradient(155deg,var(--allen-nav),var(--allen-brand))}
+.allen-refresh .allen-path-tags span{background:var(--allen-brand-soft);color:var(--allen-brand)}
+.allen-refresh .allen-chat-starters{background:var(--allen-surface-subtle);border-color:var(--allen-border-strong)}
+.allen-refresh .bubble.assistant{background:var(--allen-surface)}
+.allen-refresh .bubble.user{background:var(--allen-brand-soft)}
+.allen-refresh .chat-form{background:rgba(243,246,242,.94);border-color:var(--allen-border)}

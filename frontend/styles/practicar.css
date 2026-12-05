@@ -1,0 +1,154 @@
+/* Practicar — a partir de "iAllen practicar.html", con nuestras propias formas.
+   El hero usa una nube de proporciones sanas (no estirada) y las tarjetas de
+   abajo son las formas que entregaste: ancha para Aventura/Quiz, alta para las tres pequeñas. */
+.practicar{position:relative;overflow:hidden;font-family:Nunito,system-ui,sans-serif;font-weight:600;font-size:17px;line-height:1.45;color:#4A2511;background:#D9F3EE;margin:0;padding:0;min-height:calc(100vh - 96px)}
+.practicar *{box-sizing:border-box}
+.practicar a{color:#4A2511;text-decoration:none}
+.practicar button{font:inherit;cursor:pointer}
+.practicar h1,.practicar h2{font-family:"Baloo 2",system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.5px}
+.practicar h1:focus{outline:none}
+.practicar .pr1{position:relative;overflow:hidden;min-height:calc(100vh - 96px);width:100%;background:#D9F3EE}
+
+/* --- decoración de fondo --- */
+.practicar .pr2,.practicar .pr3,.practicar .pr4,.practicar .pr5{position:absolute;width:118px;height:50px;opacity:.9}
+.practicar .pr2{left:4%;top:56px}
+.practicar .pr3{right:4%;top:104px}
+.practicar .pr4{left:2%;top:60%}
+.practicar .pr5{right:1%;top:70%}
+.practicar .pr6,.practicar .pr7,.practicar .pr8,.practicar .pr9{position:absolute;width:20px;height:20px}
+.practicar .pr6{left:6%;top:36%}
+.practicar .pr7{right:7%;top:32%}
+.practicar .pr8{left:9%;bottom:18%}
+.practicar .pr9{right:11%;bottom:130px}
+.practicar .pr10{position:absolute;left:0;bottom:0;width:100%;height:170px;pointer-events:none}
+.practicar .pr11,.practicar .pr12,.practicar .pr13,.practicar .pr14{position:absolute;width:96px;height:auto;filter:brightness(0) invert(75%) sepia(60%) saturate(700%) hue-rotate(340deg) brightness(105%);opacity:.32;pointer-events:none}
+.practicar .pr11{left:6%;top:11%;transform:rotate(-8deg)}
+.practicar .pr12{right:7%;top:24%;transform:rotate(8deg)}
+.practicar .pr13{left:4%;bottom:20%;transform:rotate(6deg)}
+.practicar .pr14{right:5%;bottom:12%;transform:rotate(-6deg)}
+
+/* --- columna central --- */
+.practicar .pr22{position:relative;width:100%;max-width:1240px;margin:0 auto;padding:22px 26px 100px;display:flex;flex-direction:column;gap:34px}
+
+/* --- HERO: tal cual viene en allen-practicar-hero.html (contenedor 980x420, unidades cqw) --- */
+.practicar .hero{position:relative;width:min(980px,96vw);aspect-ratio:980/420;container-type:inline-size;margin:0 auto;background:none;border:0;box-shadow:none;border-radius:0;padding:0}
+.practicar .hero>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 0 #C24A00);overflow:visible}
+.practicar .hero .txt{position:absolute;left:5.4%;bottom:9%;display:flex;flex-direction:column;align-items:flex-start;gap:2.4cqw}
+.practicar .hero h1{margin:0;font:800 5.7cqw/1.02 "Baloo 2","Trebuchet MS",sans-serif;letter-spacing:0}
+.practicar .hero h1 mark{background:none;position:relative;z-index:0;white-space:nowrap;color:inherit}
+.practicar .hero h1 mark::before{content:"";position:absolute;z-index:-1;left:-.6cqw;right:-.6cqw;bottom:.4cqw;height:2.6cqw;background:#FFD23F;border-radius:.6cqw;rotate:-1.5deg}
+.practicar .hero .pill{background:#fff;color:#C24A00;border-radius:99px;padding:.7cqw 2.4cqw;font:800 2.1cqw "Baloo 2",sans-serif;box-shadow:0 .5cqw 0 #FFD5A8}
+.practicar .hero .allen{position:absolute;right:2.2%;bottom:1.4%;height:96%;width:auto;aspect-ratio:525/560;cursor:pointer;animation:pr-hero-fl 4.5s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(.5cqw 0 0 #fff) drop-shadow(-.5cqw 0 0 #fff) drop-shadow(0 .5cqw 0 #fff) drop-shadow(0 -.5cqw 0 #fff) drop-shadow(0 1cqw 0 rgba(120,50,0,.3))}
+.practicar .hero .allen:hover{animation:pr-hero-wig .6s}
+@keyframes pr-hero-fl{50%{translate:0 -1.4cqw}}
+@keyframes pr-hero-wig{30%{rotate:-4deg}60%{rotate:3deg}}
+.practicar .hero .sw{transform-box:fill-box;transform-origin:50% 100%;animation:pr-hero-sw 3.2s ease-in-out infinite}
+@keyframes pr-hero-sw{50%{rotate:6deg}}
+.practicar .hero .tw{animation:pr-hero-tw 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pr-hero-tw{50%{opacity:.4}}
+.practicar .hero .d0{animation-delay:0s}
+.practicar .hero .d0_2{animation-delay:.2s}
+.practicar .hero .d0_5{animation-delay:.5s}
+.practicar .hero .d0_7{animation-delay:.7s}
+.practicar .hero .d1{animation-delay:1s}
+.practicar .hero .d1_2{animation-delay:1.2s}
+.practicar .hero .d1_4{animation-delay:1.4s}
+.practicar .hero .d1_5{animation-delay:1.5s}
+.practicar .hero .d2{animation-delay:2s}
+@media(prefers-reduced-motion:reduce){.practicar .hero *{animation:none!important}}
+
+/* --- TARJETAS: las formas entregadas como marco real --- */
+.practicar .pr29{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:34px 30px;align-items:start;grid-template-areas:"a a a q q q" "f f e e t t"}
+.practicar .pr29>a:nth-child(1){grid-area:a}
+.practicar .pr29>a:nth-child(2){grid-area:q}
+.practicar .pr29>a:nth-child(3){grid-area:f}
+.practicar .pr29>a:nth-child(4){grid-area:e}
+.practicar .pr29>a:nth-child(5){grid-area:t}
+
+.practicar .c-ancha,.practicar .c-ancha2{aspect-ratio:520/280}
+.practicar .c-alta{aspect-ratio:300/340}
+.practicar .c-alta{max-width:420px;justify-self:center;width:100%}
+
+.practicar .pr29>a{position:relative;display:block;border:0;background:none;transition:transform .22s cubic-bezier(.2,.8,.3,1.2),filter .22s;filter:drop-shadow(0 9px 0 rgba(120,60,10,.16))}
+.practicar .pr29>a::before{content:"";position:absolute;inset:0;background-image:none;background-position:center;background-size:100% 100%;background-repeat:no-repeat;transition:transform .22s;z-index:0}
+.practicar .pr29>a.c-ancha::before{background-image:url(/static/assets/practicar/tarjeta-ancha-1.svg)}
+.practicar .pr29>a.c-ancha2::before{background-image:url(/static/assets/practicar/tarjeta-ancha-2.svg)}
+.practicar .pr29>a.c-alta.t1::before{background-image:url(/static/assets/practicar/tarjeta-alta-1.svg)}
+.practicar .pr29>a.c-alta.t2::before{background-image:url(/static/assets/practicar/tarjeta-alta-2.svg)}
+.practicar .pr29>a.c-alta.t3::before{background-image:url(/static/assets/practicar/tarjeta-alta-3.svg)}
+.practicar .pr29>a:hover{transform:translateY(-6px) rotate(-1deg);filter:drop-shadow(0 14px 0 rgba(120,60,10,.2))}
+.practicar .pr29>a:hover::before{transform:scale(1.015)}
+.practicar .pr29>a:active{transform:translateY(1px) scale(.995)}
+.practicar .pr29>a:focus-visible{outline:3px solid #C24A00;outline-offset:6px;border-radius:30px}
+
+.practicar .pr-c{position:absolute;z-index:1;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.4vw,18px)}
+.practicar .c-ancha .pr-c,.practicar .c-ancha2 .pr-c{inset:18% 9% 10% 14%}
+.practicar .c-alta .pr-c{inset:24% 13% 9%;flex-direction:column;justify-content:space-between;text-align:center;gap:4px;padding-bottom:2%}
+.practicar .pr-c__img{display:grid;place-items:center;flex:0 0 auto}
+.practicar .c-ancha .pr-c__img,.practicar .c-ancha2 .pr-c__img{width:31%;max-height:100%}
+.practicar .c-ancha .pr-c__img img,.practicar .c-ancha2 .pr-c__img img{width:100%;height:auto;max-height:186px;object-fit:contain;transition:transform .22s}
+.practicar .c-alta .pr-c__img img{width:clamp(84px,8.4vw,126px);height:auto;object-fit:contain;transition:transform .22s}
+.practicar .pr-c__tx{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
+.practicar .c-ancha .pr-c__tx,.practicar .c-ancha2 .pr-c__tx{align-items:flex-start;text-align:left}
+.practicar .pr-h{font-size:clamp(22px,2.1vw,32px);color:#4A2511}
+.practicar .c-alta .pr-h{font-size:clamp(21px,1.95vw,31px)}
+.practicar .pr-tx{font-size:clamp(14px,1.15vw,18px);color:#6B3B1C;max-width:26ch;line-height:1.3}
+.practicar .c-alta .pr-tx{max-width:20ch}
+.practicar .pr35,.practicar .pr42{display:inline-block;margin-top:2px;padding:7px 16px;border-radius:13px;background:#FFF7EC;color:#8A3B00;font-family:"Baloo 2",sans-serif;font-weight:700;font-size:clamp(15px,1.2vw,19px);box-shadow:0 4px 0 rgba(0,0,0,.10);transition:transform .18s,background .18s;white-space:nowrap}
+.practicar .pr42{background:#FF7A1A;color:#FFF7EC;box-shadow:0 4px 0 #C24A00}
+.practicar .pr29>a:hover .pr35{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.practicar .pr29>a:hover .pr42{transform:translateY(2px);box-shadow:0 1px 0 #C24A00}
+.practicar .c-ancha:hover .pr-c__img img{transform:translateY(-3px) scale(1.05) rotate(-3deg)}
+.practicar .c-ancha2:hover .pr-c__img img{transform:translateY(-3px) scale(1.05) rotate(3deg)}
+.practicar .c-alta:hover .pr-c__img img{transform:translateY(-3px) scale(1.06) rotate(-2deg)}
+
+.practicar .pr47{text-align:center;font-size:15px;color:#6B3D20;opacity:.85}
+
+/* --- vida: flotación suave, desfasada --- */
+.practicar .flota{animation:pr-flota 6s ease-in-out infinite;will-change:translate}
+.practicar .pr29>a:nth-child(1){animation-delay:-.4s}
+.practicar .pr29>a:nth-child(2){animation-delay:-1.1s}
+.practicar .pr29>a:nth-child(3){animation-delay:-2.3s}
+.practicar .pr29>a:nth-child(4){animation-delay:-3.1s}
+.practicar .pr29>a:nth-child(5){animation-delay:-4.2s}
+.practicar .flota:hover,.practicar .flota:focus-visible{animation-play-state:paused}
+@keyframes pr-flota{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){
+  .practicar .flota,.practicar .hero *{animation:none}
+  .practicar .pr29>a,.practicar .pr29>a::before,.practicar img{transition:none}
+}
+
+/* ancho completo dentro del shell */
+body.page-practicar .allen-footer{display:none}
+body.page-practicar{background:#D9F3EE}
+body.page-practicar #content{padding:0;margin:0;max-width:none;width:100%}
+body.page-practicar main{max-width:none}
+
+/* --- nav con vida --- */
+.allen-nav .nav-btn{position:relative;transition:transform .16s ease,background .16s ease,color .16s ease}
+.allen-nav .nav-btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.allen-nav .nav-btn:active{transform:translateY(1px) scale(.97)}
+.allen-nav .nav-btn[aria-current="page"]{animation:nav-pop 3.4s ease-in-out infinite}
+@keyframes nav-pop{0%,88%,100%{transform:translateY(0) rotate(0)}92%{transform:translateY(-2px) rotate(-1.4deg)}96%{transform:translateY(0) rotate(1deg)}}
+.allen-bar .who{transition:transform .16s ease}
+.allen-bar .who:hover{transform:translateY(-2px) rotate(1.5deg)}
+@media(prefers-reduced-motion:reduce){.allen-nav .nav-btn[aria-current="page"]{animation:none}}
+
+/* --- pantallas medianas y estrechas --- */
+@media(max-width:980px){
+  .practicar .pr22{max-width:760px;gap:30px}
+  .practicar .pr29{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a a" "q q" "f e" "t t"}
+  .practicar .c-alta{max-width:260px}
+  .practicar .c-ancha,.practicar .c-ancha2{aspect-ratio:520/280}
+}
+@media(max-width:640px){
+  .practicar .pr22{padding:16px 16px 90px;gap:26px}
+  .practicar .hero{width:100%;border-radius:26px}
+  .practicar .pr29{grid-template-columns:1fr;grid-template-areas:"a" "q" "f" "e" "t";gap:18px}
+  .practicar .c-alta{max-width:250px}
+  .practicar .c-alta .pr-c{inset:24% 15% 13%;justify-content:center;gap:7px}
+  .practicar .c-alta .pr-c__img img{width:86px}
+  .practicar .c-alta .pr-h{font-size:19px}
+  .practicar .c-alta .pr-tx{display:none}
+  .practicar .pr35,.practicar .pr42{font-size:14px;padding:6px 14px}
+}

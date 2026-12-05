@@ -5,7 +5,6 @@ import secrets
 import time
 import os
 from urllib.parse import urlsplit
-from datetime import date
 from .time_utils import local_day_iso
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response

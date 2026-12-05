@@ -1,27 +1,35 @@
-## En desarrollo · PWA educativa móvil
-
-- Añade experiencia independiente en `public/mobile/` con cinco secciones.
-- Curso de fracciones: diagnóstico, tres lecciones, pistas, comprobaciones y repasos.
-- Perfiles locales con IndexedDB, continuidad, exportación y recuperación validada.
-- Service worker limitado a contenido móvil y tutor estructurado sin IA generativa.
-- Proyección del motor de dominio cubierta por pruebas de paridad y navegador offline.
-- Planes comerciales informativos; sin cobros, cambios a licencias o publicación.
-- Escritorio y bases SQLite conservados; versión comercial sin cambios.
-
 # Changelog
 
 Todos los cambios relevantes de ALLEN se documentan aquí.
 
 ## [Unreleased]
 
-### APK 1.2.4-android-demo.3 (versionCode 10)
-- Integra la entrega «guided» (tutor preparado, Sendero, páginas legales, exportación y recordatorios)
-  con el endurecimiento de seguridad: release no depurable firmada con la clave de ALLEN, CSP en todas
-  las páginas, WebView limitada a sus assets y textos escapados.
-- Únicos permisos: los de los recordatorios locales opcionales (notificaciones y reprogramar tras
-  reiniciar). Sin Internet.
-- Quien instaló las entregas de prueba «guided»/«V1» (otra clave de depuración) debe exportar su
-  progreso y reinstalar; las instalaciones originales actualizan encima sin perder datos.
+### Limpieza y depuración profunda (2026-12-03)
+- Inicio vuelve a detectar «tengo examen de…» y a enviar la pregunta a Preguntar; se elimina el binding duplicado que ya no se usaba.
+- Un `localStorage` dañado (pasos de la libreta) ya no deja la pantalla en blanco.
+- Progreso: se restaura el recomendador que faltaba, «1 día» en singular, las materias sin tiempo dejan de aparecer con 0 min y los segundos sueltos muestran «<1 min».
+- Método Allen vuelve a renderizar en lugar de caer en el chat.
+- Cualquier fallo de render queda contenido: la vista anterior no se pierde y el título enfocado no dibuja un anillo.
+- Base de datos: PRAGMAs una sola vez por conexión, `one()` no carga toda la tabla, la semana de progreso se limita a 7 días y se añaden índices para sesiones, quizzes, guardados y conversaciones.
+- API: los endpoints de conversaciones y tarjetas validan el perfil antes de tocar datos; los nombres se recortan y ya no se acepta uno en blanco.
+- Se eliminan importaciones, módulos y CSS sin uso (`components/continuity.js`, `backend/mobile_tutor.py`, utilidades huérfanas).
+- CSP sin excepciones: los últimos `style=` en línea (cometas decorativos y patrones de la portada) pasan a clases CSS.
+
+### Plataforma
+- Se elimina por completo la versión para celular y Android. El repositorio, las pruebas, la documentación y la distribución contienen únicamente la aplicación web de escritorio.
+- Se elimina también el sitio público estático (`public/`), su configuración y el proyecto de Vercel que lo publicaba. Ya no hay landing, páginas públicas ni una segunda preview: solo queda la herramienta funcional de ALLEN.
+- `/` sirve directamente la aplicación de escritorio; ya no redirige a una experiencia separada. El Modo Feria conserva su entrada de escritorio en `/fair`.
+
+### Interfaz y lógica de aprendizaje
+- Rediseño de la aplicación de escritorio: navegación más tranquila, inicio centrado en el siguiente paso, práctica sin distracciones y jerarquía visual consistente en claro y oscuro.
+- Inicio reorganizado como panel «Hoy»: continuidad, recomendación y repaso en la columna principal; resumen, objetivo diario y sesiones recientes en una columna de apoyo. Se retiran paneles promocionales duplicados.
+- Nueva capa `frontend/styles/redesign.css`, con tokens compartidos, superficies sobrias, foco visible y movimiento reducido. La interfaz queda limitada a escritorio.
+- Sistema visual compartido para escritorio y Modo Feria: tokens de color, tipografía, espacio, radios, foco y elevación; contraste AA verificado para las parejas críticas.
+- Navegación de escritorio con título de página, foco posterior a cambios de ruta y buscador con flechas, `aria-selected`, `aria-activedescendant`, contención de foco y retorno al disparador.
+- Investigación aplicada de [Material Design 3](https://m3.material.io/foundations), [Microsoft Fluent 2](https://fluent2.microsoft.design/accessibility), [Shopify Polaris](https://polaris.shopify.com/foundations/foundations/information-architecture), [IBM Carbon](https://carbondesignsystem.com/elements/color/overview/) y [Atlassian Design](https://atlassian.design/foundations/tokens/design-tokens). Criterios y decisiones en `docs/UI_REDESIGN_RESEARCH.md`.
+
+### Seguridad
+- Actualiza `pypdf` de 6.19.0 a 6.21.4: `pip-audit` detectaba 18 vulnerabilidades conocidas en la versión fijada. La importación de PDF conserva sus límites y validaciones.
 
 ### Corrección de bugs (cacería del 2026-10-11)
 - El detector de autolesiones reconoce las frases que escriben los niños («me quiero morir», «me voy a matar»…).
@@ -29,27 +37,11 @@ Todos los cambios relevantes de ALLEN se documentan aquí.
 - «Me llamo Juan y quiero…» ya no renombra el perfil.
 - Quizzes: la respuesta comprobada queda fijada; el diagnóstico no repite el examen y se hace una vez; el examen ya no se adivina por la plantilla de los distractores.
 - Un curso aprobado sigue aprobado al repasarlo o al publicar una nueva versión; editar un curso publicado publica una versión nueva en vez de despublicarlo.
-- Exámenes de más de 10 preguntas, sesiones completadas que se reabrían y el bloqueo de 5.000 eventos del móvil.
+- Exámenes de más de 10 preguntas y sesiones completadas que se reabrían.
 - Respaldos: un único límite de 30 MB para exportar, cifrar y restaurar.
 - Licencias: el atraso del reloj no se salta reinstalando, una licencia dañada no bloquea otra y el License Manager no emite renovaciones inválidas.
 - Respuestas tipo `1e10000000`, Course Packs mal formados, fechas UTC de SQLite, bloqueo heredado del Modo Feria y doble lanzador.
 - Tests que fallaban en Windows o por la noche (zona horaria). Detalle: `docs/BUG_HUNT_2026-10-11.md`.
-
-## [1.2.4-android-demo.1] — 2026-10-11 · Parche de seguridad de la APK
-
-### Seguridad y privacidad
-- El APK publicado ya no es depurable: se compila como release y se firma con una clave propia de ALLEN
-  en vez de la clave de depuración. Con la rotación de firma v3 se instala encima de la versión
-  anterior sin perder el progreso (Android 9+), y la clave de depuración deja de servir para
-  actualizar.
-- El APK ya no incluye Python (Pyodide), el código del backend ni la interfaz de escritorio, que no se
-  usaban: de 25,6 MB a 3,4 MB y sin descargas al compilar.
-- CSP estricta dentro del APK; los textos de los cursos y los identificadores se escapan antes de
-  mostrarse.
-- Sin copia en la nube ni transferencia entre dispositivos del progreso de los niños.
-- La WebView solo carga sus propios assets por https, bloquea cualquier otra petición, deniega
-  permisos web y solo abre enlaces https en el navegador.
-- Gradle verificado con `distributionSha256Sum`; CI compila la release y verifica el APK publicado.
 
 ## [1.2.4] — 2026-10-08
 
@@ -194,7 +186,7 @@ Primera versión estable de ALLEN.
 - Home con continuidad, recomendaciones y mastery explicable.
 - Command Palette con Ctrl/Cmd + K.
 - Dark mode persistente.
-- Responsive verificado en 1920×1080, 1440×900, 1366×768, 900×800, 640×900 y 390×844.
+- Composición de escritorio verificada en 1920×1080, 1440×900 y 1366×768.
 - Estados de carga con skeletons, errores recuperables, empty states y focus-visible.
 - Respeto a prefers-reduced-motion.
 

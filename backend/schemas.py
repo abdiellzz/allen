@@ -1,5 +1,5 @@
 from typing import Literal
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
 from .time_utils import local_day
@@ -42,9 +42,20 @@ class Settings(Strict):
 
 class Profile(Strict):
     name: str = Field(min_length=1, max_length=40)
+    # El nombre se guarda y se muestra tal cual: sin espacios al borde ni saltos.
     age: int | None = Field(None, ge=5, le=120)
     level: Literal['Primaria', 'Premedia', 'Media', 'Universidad / Técnico'] = 'Premedia'
     avatar: Literal['🐵', '🦊', '🐼', '🐸', '🦉'] = '🐵'
+
+    @field_validator('name', mode='before')
+    @classmethod
+    def clean_name(cls, value):
+        # Un nombre solo con espacios rompía la bienvenida: se recorta y se exige contenido.
+        if isinstance(value, str):
+            value = ' '.join(value.split())
+            if not value:
+                raise ValueError('Escribe tu nombre para continuar.')
+        return value
 
 class Message(Strict):
     role: Literal['user', 'assistant']
