@@ -2,12 +2,10 @@
    Las posiciones del HTML original venían como estilos en línea; la CSP no los
    permite, así que las mismas coordenadas viven aquí como clases. */
 #content>.pg-wrap .pg-main,main.pg-main{position:relative;max-width:960px;margin:0 auto;padding:10px 20px 60px;display:block;font-weight:800}
-.pg-main>.pg-sec,.pg-main>.pg-row,.pg-main>.pg-main-gap{margin:0 0 34px}
 .pg-main>*:last-child{margin-bottom:0}
 .pg-sec{padding:4px}
 .pg-main h1,.pg-main h2{font-family:'Baloo 2',sans-serif;line-height:1.1;margin:0}
 .pg-main h2{font-size:30px;margin:0 0 16px}
-
 /* --- decoración de fondo (coordenadas exactas del HTML) --- */
 .pg-deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .pg-deco span{position:absolute;display:block}
@@ -90,14 +88,11 @@
 .dg75{filter:brightness(0) invert(62%) sepia(80%) saturate(1400%) hue-rotate(345deg) brightness(103%);height:auto;opacity:.38;right:1%;top:1450px;transform:rotate(7deg);width:clamp(60px,10vw,130px)}
 .dg76{filter:brightness(0) invert(62%) sepia(80%) saturate(1400%) hue-rotate(345deg) brightness(103%);height:auto;left:2%;opacity:.38;top:1720px;transform:rotate(10deg);width:clamp(60px,10vw,130px)}
 .dg77{filter:brightness(0) invert(62%) sepia(80%) saturate(1400%) hue-rotate(345deg) brightness(103%);height:auto;opacity:.38;right:2%;top:1900px;transform:rotate(-9deg);width:clamp(60px,10vw,130px)}
-
 /* --- héroe --- */
 .pg-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:20px}
 .pg-hero__txt{flex:1 1 320px}
 .pg-hero h1{font-size:52px}
 .pg-hero p{font-size:21px;margin:12px 0 0;font-weight:600}
-.pg-hero__img{width:210px;max-width:100%;height:auto;filter:drop-shadow(4px 0 0 #FFF4E4) drop-shadow(-4px 0 0 #FFF4E4) drop-shadow(0 4px 0 #FFF4E4) drop-shadow(0 -4px 0 #FFF4E4)}
-
 /* --- tarjetas con forma de Allen --- */
 .pg-row{display:flex;flex-wrap:nowrap;justify-content:center;gap:16px}
 .pg-card{position:relative;flex:1 1 0;min-width:0;max-width:290px;aspect-ratio:348/418;filter:drop-shadow(0 10px 8px rgba(120,55,0,.25));transition:transform .2s}
@@ -106,7 +101,6 @@
 .pg-card__n{font-family:'Baloo 2',sans-serif;font-size:80px;font-weight:800;line-height:1}
 .pg-card__t{font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:800;line-height:1}
 .pg-card__l{font-size:21px;font-weight:600}
-.pg-card__ic{height:64px;width:auto;max-width:100%;object-fit:contain;flex-shrink:0;min-height:0}
 .pg-stars{display:flex;gap:6px}
 /* vida: sólo un balanceo muy leve, como el HTML ya sugería con sombras */
 .pg-card{animation:pg-bob 7s ease-in-out infinite}
@@ -114,20 +108,17 @@
 .pg-row .pg-card:nth-child(3){animation-delay:-4.6s}
 @keyframes pg-bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @media(prefers-reduced-motion:reduce){.pg-card{animation:none}}
-
 /* --- semana --- */
 .pg-week{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .pg-day{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600}
 .pg-day__d{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFFFFF;border:3px dashed #E8B47C}
 .pg-day__d.on{background:#FF7A1A;border:3px solid #C24A00}
 .pg-week__p{margin:16px 0 0;font-weight:600}
-
 /* --- medallas --- */
 .pg-medals{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:22px 30px}
 .pg-medal{flex:0 1 180px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .pg-medal__n{font-weight:800}
 .pg-medal__s{font-size:14px;font-weight:600}
-
 /* --- cierre --- */
 .pg-cta__wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px}
 .pg-cta__img{width:260px;max-width:100%;height:auto}
@@ -138,45 +129,36 @@
 .pg-cta:hover{transform:translateY(-2px);box-shadow:0 8px 0 #C24A00}
 .pg-cta:active{transform:translateY(3px);box-shadow:0 2px 0 #C24A00}
 .pg-cta:focus-visible{outline:3px solid #C24A00;outline-offset:4px}
-
 /* ancho completo dentro del shell */
 body.page-progreso .allen-footer{display:none}
 body.page-progreso #content{padding:0;margin:0;max-width:none;width:100%}
 body.page-progreso main{max-width:none;padding:0;margin:0;width:100%}
 body.page-progreso{background:#FFE4C4}
-
-@media(max-width:640px){
-  .pg-main{padding:8px 14px 50px}
-  .pg-main>.pg-sec,.pg-main>.pg-row,.pg-main>.pg-main-gap{margin:0 0 26px}
-  .pg-hero h1{font-size:34px}
-  .pg-hero p{font-size:17px}
-  .pg-hero__img{width:150px}
-  .pg-row{flex-wrap:wrap;gap:14px}
-  .pg-card{flex:0 1 46%;max-width:200px}
-  .pg-card__n{font-size:52px}
-  .pg-card__t{font-size:19px}
-  .pg-card__l{font-size:14px}
-  .pg-card__ic{height:44px}
-  .pg-stars svg{width:22px;height:22px}
-  .pg-main h2{font-size:24px;margin:0 0 12px}
-  .pg-week{gap:4px;justify-content:space-between}
-  .pg-day{font-size:13px;gap:4px;flex:1 1 0}
-  .pg-day__d{width:38px;height:38px;border-width:2px}
-  .pg-day__d svg{width:22px;height:22px}
-  .pg-week__p{font-size:14px;margin:12px 0 0}
-  .pg-medals{gap:16px 10px}
-  .pg-medal{flex:0 1 45%}
-  .pg-medal svg{width:64px;height:74px}
-  .pg-deco{opacity:.5}
-  .pg-cta__img{width:170px}
-  .pg-cta__h{font-size:24px}
-  .pg-cta__p{font-size:17px}
-  .pg-cta{padding:13px 24px;font-size:17px}
-}
-
+@media(max-width:640px){.pg-main{padding:8px 14px 50px}
+.pg-hero h1{font-size:34px}
+.pg-hero p{font-size:17px}
+.pg-row{flex-wrap:wrap;gap:14px}
+.pg-card{flex:0 1 46%;max-width:200px}
+.pg-card__n{font-size:52px}
+.pg-card__t{font-size:19px}
+.pg-card__l{font-size:14px}
+.pg-stars svg{width:22px;height:22px}
+.pg-main h2{font-size:24px;margin:0 0 12px}
+.pg-week{gap:4px;justify-content:space-between}
+.pg-day{font-size:13px;gap:4px;flex:1 1 0}
+.pg-day__d{width:38px;height:38px;border-width:2px}
+.pg-day__d svg{width:22px;height:22px}
+.pg-week__p{font-size:14px;margin:12px 0 0}
+.pg-medals{gap:16px 10px}
+.pg-medal{flex:0 1 45%}
+.pg-medal svg{width:64px;height:74px}
+.pg-deco{opacity:.5}
+.pg-cta__img{width:170px}
+.pg-cta__h{font-size:24px}
+.pg-cta__p{font-size:17px}
+.pg-cta{padding:13px 24px;font-size:17px}}
 /* El shell marca el h1 con foco al navegar; en esta página no es interactivo. */
 body.page-progreso .pg-main h1:focus,body.page-progreso .pg-main h1:focus-visible{outline:none!important;box-shadow:none!important}
-
 /* Allen fuera de las tarjetas: dos amigos en los laterales de la página.
    Van dentro del fondo (posición absoluta), no siguen la pantalla. */
 .pg-deco .dgallen,

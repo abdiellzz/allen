@@ -1,7 +1,6 @@
 /* Aprender — reconstruido desde allen-aprender.html (assets en archivos). */
 @font-face{font-family:"Baloo 2";font-weight:600 800;font-display:swap;src:url(/static/assets/aprender/baloo2-var.woff2) format("woff2")}
 @font-face{font-family:Nunito;font-weight:600 800;font-display:swap;src:url(/static/assets/aprender/nunito-var.woff2) format("woff2")}
-
 .aprender{--ink:#4A2511;--orange:#FF7A1A;--orange-d:#C24A00;--cream:#FFF7EC;--line:#F3C79A}
 .aprender *{box-sizing:border-box}
 .aprender{background:
@@ -15,9 +14,9 @@ var(--cream);background-attachment:local;color:var(--ink);font:700 18px/1.4 Nuni
 .aprender button{cursor:pointer}
 .aprender :focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .aprender h1:focus{outline:none}
-.aprendre{}
 .aprender .wrap{position:relative;z-index:1;width:100%;max-width:none;margin:0;padding:0 0 40px;display:flex;flex-direction:column;gap:34px}
-.aprender .top{display:none} /* la barra de navegación de la app ya existe */
+.aprender .top{display:none}
+/* la barra de navegación de la app ya existe */
 .aprender .hero{position:relative;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:24px;padding:44px 72px;background:var(--orange);clip-path:polygon(52px 0,calc(100% - 52px) 0,100% 50%,calc(100% - 52px) 100%,52px 100%,0 50%)}
 .aprender .hero>div{position:relative;z-index:1}
 .aprender .hero .hd{position:absolute;z-index:0;pointer-events:none}
@@ -71,7 +70,6 @@ var(--cream);background-attachment:local;color:var(--ink);font:700 18px/1.4 Nuni
 .aprender .toast{position:fixed;left:50%;bottom:26px;translate:-50% 90px;z-index:5;background:var(--ink);color:#fff;border-radius:99px;padding:12px 26px;font:800 20px "Baloo 2",sans-serif;box-shadow:0 5px 0 #000;transition:translate .25s}
 .aprender .toast.on{translate:-50% 0}
 .aprender [hidden]{display:none}
-
 /* fondo decorativo */
 .aprender .deco{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .aprender .deco .dc{position:absolute;left:var(--left);top:var(--top);right:var(--right);bottom:var(--bottom);width:var(--width);height:var(--height);color:inherit;animation:ap-tw 4s ease-in-out infinite;animation-delay:var(--animation-delay);transform:var(--transform);rotate:var(--rotate)}
@@ -91,7 +89,7 @@ var(--cream);background-attachment:local;color:var(--ink);font:700 18px/1.4 Nuni
 @keyframes ap-flo{50%{translate:10px -22px}}
 @media(max-width:900px){.aprender .deco .sil.x{display:none}}
 @media(max-width:700px){.aprender .deco .dc,.aprender .deco .fall{display:none}
- .aprender .hero{flex-wrap:wrap;padding:34px 48px;clip-path:polygon(30px 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,30px 100%,0 50%)}}
+.aprender .hero{flex-wrap:wrap;padding:34px 48px;clip-path:polygon(30px 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,30px 100%,0 50%)}}
 @media(prefers-reduced-motion:reduce){.aprender *{animation:none!important;transition:none!important}}
 .aprender .deco .apd1{--left:24%;--top:10%;--width:30px;color:#FFD23F;--animation-delay:0s;--transform:rotate(-10deg)}
 .aprender .deco .apd2{--left:70%;--top:7%;--width:22px;color:#6FD3C1;--animation-delay:0.8s;--transform:rotate(12deg)}
@@ -147,4 +145,5 @@ var(--cream);background-attachment:local;color:var(--ink);font:700 18px/1.4 Nuni
 .aprender .aph4{left:50%;bottom:10%;width:20px;color:#FFD23F}
 .aprender .aph5{right:6%;top:12%;width:24px;color:#fff}
 .aprender .aph6{left:6%;bottom:30%;width:18px;color:#FFB4A0}
-@media(max-width:1200px){.aprender .hero{padding:36px 56px}.aprender .mas{flex:0 1 250px}}
+@media(max-width:1200px){.aprender .hero{padding:36px 56px}
+.aprender .mas{flex:0 1 250px}}
