@@ -266,6 +266,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
                 '/api/license/activate',
                 '/api/teacher/security/status',
                 '/api/teacher/security/setup',
+                '/api/index',
             }
             if request.url.path not in setup_allowed:
                 return secured(JSONResponse({'error':'Configura primero el PIN de profesor.','teacher_setup_required':True},428))
@@ -283,7 +284,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
         cloud_client=None
         cloud_context=None
         from .cloud_runtime import enabled as cloud_runtime_enabled
-        if cloud_runtime_enabled() and request.url.path.startswith('/api/') and request.url.path not in {'/api/cloud/status','/api/health'}:
+        if cloud_runtime_enabled() and request.url.path.startswith('/api/') and request.url.path not in {'/api/cloud/status','/api/health','/api/index'}:
             from .cloud_runtime import ACTIVE_DB_PATH, AccountDatabase, authenticate
             import httpx
             cloud_client=httpx.AsyncClient(timeout=httpx.Timeout(12.0,connect=5.0))
@@ -1654,6 +1655,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
 
     @app.get('/')
     @app.get('/index.html')
+    @app.get('/api/index')
     def index():
         # The only student interface is the local desktop web application.
         response=FileResponse(ROOT/'frontend/index.html')

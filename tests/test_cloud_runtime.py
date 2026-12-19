@@ -28,6 +28,19 @@ def test_vercel_https_origin_survives_internal_http_proxy(monkeypatch, tmp_path)
     assert 'ALLEN' in response.text
 
 
+def test_vercel_rewritten_entrypoint_serves_app_without_account_session(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    from backend.app import create_app
+
+    monkeypatch.setenv('ALLEN_CLOUD_RUNTIME', 'true')
+    monkeypatch.setenv('VERCEL_PROJECT_PRODUCTION_URL', 'allen-cloud-one.vercel.app')
+    application = create_app(str(tmp_path / 'vercel-entry.sqlite3'))
+    with TestClient(application) as client:
+        response = client.get('/api/index')
+    assert response.status_code == 200
+    assert '<html' in response.text.lower()
+
+
 def test_cloud_home_allows_browser_cross_site_document_navigation(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
     from backend.app import create_app
