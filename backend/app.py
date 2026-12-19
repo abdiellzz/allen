@@ -196,13 +196,28 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
                 try:
                     origin_parts=urlsplit(origin)
                     origin_host=hostname(origin_parts.hostname)
-                    forwarded_scheme=request.headers.get('x-forwarded-proto','').split(',')[0].strip().lower()
-                    expected_hosts={hostname(request.url.hostname),hostname(request.headers.get('x-forwarded-host','').split(',')[0])}
-                    expected_hosts.discard('')
-                    expected_scheme=forwarded_scheme or request.url.scheme
+                    allowed_cloud_hosts={
+                        hostname(request.url.hostname),
+                        hostname(request.headers.get('x-forwarded-host','').split(',')[0]),
+                        hostname(request.headers.get('host','').split(',')[0]),
+                        hostname(os.environ.get('VERCEL_URL','')),
+                        hostname(os.environ.get('VERCEL_PROJECT_PRODUCTION_URL','')),
+                    }
+                    allowed_cloud_hosts.update(
+                        hostname(host) for host in os.environ.get('ALLEN_CLOUD_ALLOWED_HOSTS','').split(',')
+                    )
+                    allowed_cloud_hosts.discard('')
+                    cloud_project=os.environ.get('VERCEL_PROJECT_NAME','').lower()
+                    is_this_vercel_project=bool(
+                        cloud_project
+                        and origin_host.endswith('.vercel.app')
+                        and (origin_host==f'{cloud_project}.vercel.app' or origin_host.startswith(f'{cloud_project}-'))
+                    )
                 except ValueError:
-                    origin_host,origin_parts,expected_hosts,expected_scheme='',None,set(),''
-                if origin_host not in expected_hosts or origin_parts.scheme!=expected_scheme or expected_scheme!='https':
+                    origin_host,origin_parts,allowed_cloud_hosts,is_this_vercel_project='',None,set(),False
+                # Vercel terminates HTTPS before forwarding requests to Python;
+                # request.url.scheme and x-forwarded-proto can therefore be http.
+                if not origin_host or origin_parts.scheme!='https' or (origin_host not in allowed_cloud_hosts and not is_this_vercel_project):
                     return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
             elif origin and origin != str(request.base_url).rstrip('/'):
                 return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))

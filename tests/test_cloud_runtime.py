@@ -8,6 +8,26 @@ import httpx
 from backend.cloud_runtime import AccountDatabase
 
 
+def test_vercel_https_origin_survives_internal_http_proxy(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    from backend.app import create_app
+
+    monkeypatch.setenv('ALLEN_CLOUD_RUNTIME', 'true')
+    monkeypatch.setenv('VERCEL_PROJECT_PRODUCTION_URL', 'allen-cloud-one.vercel.app')
+    monkeypatch.setenv('VERCEL_PROJECT_NAME', 'allen-cloud')
+    application = create_app(str(tmp_path / 'origin.sqlite3'))
+    with TestClient(application) as client:
+        response = client.get(
+            '/',
+            headers={
+                'origin': 'https://allen-cloud-one.vercel.app',
+                'x-forwarded-proto': 'http',
+            },
+        )
+    assert response.status_code == 200
+    assert 'ALLEN' in response.text
+
+
 def test_cloud_databases_are_separate_per_authenticated_user():
     os.environ['ALLEN_SUPABASE_URL'] = 'https://example.supabase.co'
     os.environ['ALLEN_SUPABASE_PUBLISHABLE_KEY'] = 'sb_publishable_test'
