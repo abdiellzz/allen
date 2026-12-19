@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index" }
+    { "source": "/(.*)", "destination": "/api/index?__allen_original_path=/$1" }
   ],
   "functions": {
     "api/index.py": {

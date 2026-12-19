@@ -61,7 +61,7 @@ def test_only_the_functional_desktop_application_remains():
     for relative in ("public", ".vercelignore", "android", "docs/WEB_LANDING.md"):
         assert not (ROOT / relative).exists(), f"removed surface returned: {relative}"
     deployment = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
-    assert deployment["rewrites"][0]["destination"] == "/api/index"
+    assert deployment["rewrites"][0]["destination"] == "/api/index?__allen_original_path=/$1"
 
 
 def test_source_tree_contains_no_private_key_material():

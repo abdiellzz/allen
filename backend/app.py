@@ -11,7 +11,7 @@ import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, Query
 from fastapi.exceptions import RequestValidationError
@@ -144,6 +144,22 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
 
     @app.middleware('http')
     async def local_guard(request,call_next):
+        # Vercel's FastAPI rewrite changes the ASGI path to /api/index. Preserve
+        # the incoming route in a reserved query parameter so static assets and
+        # API requests reach their real FastAPI routes rather than the HTML page.
+        if request.scope.get('path')=='/api/index':
+            pairs=parse_qsl(request.scope.get('query_string',b'').decode('latin-1'),keep_blank_values=True)
+            original_paths=[value for key,value in pairs if key=='__allen_original_path']
+            if len(original_paths)==1:
+                original_path=original_paths[0]
+                path_parts=urlsplit(original_path)
+                if (original_path.startswith('/') and not original_path.startswith('//')
+                        and path_parts.path==original_path and chr(92) not in original_path
+                        and chr(0) not in original_path and '..' not in original_path.split('/')):
+                    request.scope['path']=original_path
+                    request.scope['raw_path']=original_path.encode('utf-8')
+                    remaining=[(key,value) for key,value in pairs if key!='__allen_original_path']
+                    request.scope['query_string']=urlencode(remaining,doseq=True).encode('ascii')
         # An explicitly configured preview may be embedded by Arena. All
         # production responses retain the loopback/origin/iframe protections.
         direct_host=hostname(request.url.hostname)

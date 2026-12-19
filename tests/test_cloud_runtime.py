@@ -28,6 +28,31 @@ def test_vercel_https_origin_survives_internal_http_proxy(monkeypatch, tmp_path)
     assert 'ALLEN' in response.text
 
 
+def test_vercel_rewritten_entrypoint_restores_requested_static_asset(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    from backend.app import create_app
+
+    monkeypatch.setenv('ALLEN_CLOUD_RUNTIME', 'true')
+    application = create_app(str(tmp_path / 'rewritten-static.sqlite3'))
+    with TestClient(application) as client:
+        response = client.get('/api/index', params={'__allen_original_path': '/static/styles/app.css'})
+    assert response.status_code == 200
+    assert 'text/css' in response.headers['content-type']
+    assert 'box-sizing' in response.text
+
+
+def test_vercel_rewritten_entrypoint_restores_api_route_and_query(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    from backend.app import create_app
+
+    monkeypatch.setenv('ALLEN_CLOUD_RUNTIME', 'true')
+    application = create_app(str(tmp_path / 'rewritten-api.sqlite3'))
+    with TestClient(application) as client:
+        response = client.get('/api/index', params={'__allen_original_path': '/api/cloud/status'})
+    assert response.status_code == 200
+    assert response.json() == {'required': True}
+
+
 def test_vercel_rewritten_entrypoint_serves_app_without_account_session(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
     from backend.app import create_app
