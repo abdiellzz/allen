@@ -221,7 +221,11 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
                     return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
             elif origin and origin != str(request.base_url).rstrip('/'):
                 return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
-            if request.headers.get('sec-fetch-site')=='cross-site':
+            # Cross-site GET navigations are harmless (they cannot mutate state)
+            # and some browsers/proxies label the initial document navigation as
+            # cross-site. Keep the stricter Fetch Metadata check for writes; cloud
+            # writes also pass the HTTPS Origin allowlist above when Origin exists.
+            if request.headers.get('sec-fetch-site')=='cross-site' and request.method not in {'GET','HEAD','OPTIONS'}:
                 return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
         if request.method in ('POST','PUT','DELETE','PATCH'):
             fair_auth_path=request.url.path.startswith('/api/fair/') or (fair_mode and request.url.path=='/api/teacher/security/unlock')
