@@ -5,11 +5,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "includeFiles": [
-        "frontend/**",
-        "data/library/**",
-        "config/**"
-      ]
+      "includeFiles": "**/*"
     }
   }
 }
