@@ -1,6 +1,10 @@
 # ALLEN — Plan técnico por fases
 
-**Estado:** Fase 0 — auditoría y plan completados. No se han realizado cambios de código en esta revisión. Las fases de implementación requieren aprobación explícita antes de empezar.
+**Estado al 19 de diciembre de 2026.** Primera entrega implementada sobre `885a925`.
+Consulta el [historial de cambios](CHANGELOG.md) para ver qué se probó.
+Siguen pendientes la validación con servicios reales, la carga concurrente,
+la recuperación remota y los pilotos comerciales. La evaluación inicial que
+sigue se conserva como referencia histórica.
 
 **Fecha de revisión:** 19 de diciembre de 2026
 **Base del informe:** revisión fechada el 19 de diciembre de 2026, que evaluó `main` en `58226db`.

@@ -4,6 +4,20 @@ Todos los cambios relevantes de ALLEN se documentan aquí.
 
 ## [Unreleased]
 
+### Persistencia por cuenta y aprendizaje adaptativo (2026-12-19)
+
+- Se separaron las rutas de estudio y las reglas de autorización cloud.
+- Las copias temporales se aíslan por cuenta y se limpian al cerrar. Se evita
+  la subida de bases sin cambios tras comprobar el estado de SQLite.
+- Plan Allen explica qué tema prioriza según errores, dominio y tarjetas pendientes.
+  Las sesiones finalizadas ignoran eventos posteriores y los fallos de guardado se notifican.
+- Se recuperaron el resumen de progreso y la navegación con Ctrl+K. Se corrigió
+  la superposición que bloqueaba el menú de cuenta.
+- Se incorporaron una calculadora de costos y una [guía de pilotos](docs/PILOTO_ALLEN.md).
+- Verificación local de la entrega `3ce9c06`: 136 pruebas Python y 45 JavaScript
+  aprobadas, incluido el recorrido de Chromium. Transporte cloud simulado en pruebas.
+  No se verificaron los servicios de producción ni la capacidad bajo carga.
+
 ### Limpieza y depuración profunda (2026-12-03)
 - Inicio vuelve a detectar «tengo examen de…» y a enviar la pregunta a Preguntar; se elimina el binding duplicado que ya no se usaba.
 - Un `localStorage` dañado (pasos de la libreta) ya no deja la pantalla en blanco.

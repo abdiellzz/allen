@@ -1,17 +1,22 @@
 # ALLEN
 
-**Tutor educativo local, privado y offline.**
+**Tutor educativo con práctica guiada, planes adaptativos y seguimiento del progreso.**
 
 Release estable: **1.2.4**
 
-ALLEN combina aprendizaje guiado, quizzes, tarjetas, planes de estudio, cursos creados por docentes, progreso local, backups, recuperación y una IA local opcional. La aplicación principal funciona en el dispositivo y no requiere una cuenta cloud. Hay una única interfaz: la aplicación web de escritorio para Windows.
+ALLEN utiliza una misma interfaz para el escritorio local y la aplicación en la nube.
+En el escritorio se puede trabajar sin cuenta. La versión en la nube requiere inicio de sesión.
+
+[Historial de cambios](CHANGELOG.md) · [Estado técnico](PLAN.md) · [Pilotos y costos](docs/PILOTO_ALLEN.md)
 
 ## Qué contiene este repositorio
 
 | Ruta | Propósito |
 | --- | --- |
+| `api/` | Entrada de FastAPI en Vercel |
+| `supabase/migrations/` | Migraciones del almacenamiento por cuenta |
 | `backend/` | FastAPI, SQLite, cursos, aprendizaje, seguridad y licencias |
-| `frontend/` | Interfaz local de ALLEN |
+| `frontend/` | Interfaz compartida de ALLEN |
 | `data/library/` | Biblioteca incluida |
 | `distribution/` | Build Windows, instalador, Portable y eliminador |
 | `tools/` | Herramientas administrativas como License Manager |
@@ -122,7 +127,7 @@ ALLEN no incluye modelos GGUF ni los descarga automáticamente.
 
 ## Privacidad
 
-La aplicación principal:
+La edición local:
 
 - escucha en `127.0.0.1`;
 - guarda SQLite localmente por defecto;
@@ -135,11 +140,13 @@ No subas bases SQLite, modelos, secretos, licencias emitidas o información real
 
 Consulta [Seguridad](SECURITY.md).
 
-## Una sola aplicación
+## Aplicación en la nube
 
-El repositorio contiene únicamente la herramienta funcional ALLEN. No incluye sitio web público,
-landing, PWA, versión para celular ni despliegue en Vercel: la interfaz se sirve localmente desde
-FastAPI y todos los datos permanecen en el dispositivo.
+Vercel dirige las solicitudes a `api/index.py`. El servidor verifica la identidad
+y el rol de la cuenta. Cada solicitud utiliza una copia temporal de SQLite.
+Los cambios se guardan cifrados en almacenamiento privado de Supabase.
+Las copias temporales no sustituyen un respaldo duradero. La edición local
+no migra sus datos automáticamente al iniciar sesión en la nube.
 
 ## Documentación
 
@@ -169,4 +176,4 @@ El código fuente puede ejecutarse en Linux para desarrollo, pero la distribuci�
 
 ---
 
-ALLEN · aprendizaje local, privado y diseñado para seguir funcionando sin depender de una nube.
+ALLEN · aprendizaje guiado en el escritorio y en la nube.
