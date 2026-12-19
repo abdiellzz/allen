@@ -13,6 +13,7 @@ SCHEMA = '''
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, age INTEGER, level TEXT, avatar TEXT);
 CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS teacher_security(id INTEGER PRIMARY KEY CHECK(id=1), salt TEXT NOT NULL, pin_hash TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS teacher_auth_session(id INTEGER PRIMARY KEY CHECK(id=1), token_hash TEXT NOT NULL, expires_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS conversations(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, title TEXT, messages TEXT NOT NULL, updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS progress(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, kind TEXT, subject TEXT, xp INTEGER, day TEXT, reference TEXT, UNIQUE(user_id,kind,reference));
 CREATE TABLE IF NOT EXISTS quiz_results(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, config TEXT, questions TEXT, result TEXT, created TEXT, checked TEXT NOT NULL DEFAULT '{}');
@@ -67,7 +68,16 @@ def now():
 
 class Database:
     def __init__(self, path):
-        self.path = Path(path)
+        self._default_path = Path(path)
+        self._default_path.parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    @property
+    def path(self):
+        from .cloud_runtime import ACTIVE_DB_PATH
+        return ACTIVE_DB_PATH.get() or self._default_path
+
+    def _initialize(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         previous_version=0
         if self.path.exists() and self.path.stat().st_size:

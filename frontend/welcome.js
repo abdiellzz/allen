@@ -1,3 +1,5 @@
+import {cloudSync} from './cloud-sync.js';
+
 const form=document.getElementById('welcome-form');
 const input=document.getElementById('welcome-name');
 const button=document.getElementById('welcome-submit');
@@ -8,7 +10,9 @@ let placeholderProfile=0;
 
 async function boot(){
   try{
-    const response=await fetch('/api/bootstrap',{credentials:'same-origin'});
+    const accessToken=await cloudSync.getAccessToken();
+    const headers=accessToken?{Authorization:`Bearer ${accessToken}`} : {};
+    const response=await fetch('/api/bootstrap',{credentials:'same-origin',headers});
     if(!response.ok)return;
     const data=await response.json();
     token=data.token||'';
@@ -27,10 +31,11 @@ form.addEventListener('submit',async event=>{
   if(!name){error.textContent='Escribe tu nombre para continuar.';input.focus();return;}
   button.disabled=true;
   try{
+    const accessToken=await cloudSync.getAccessToken();
     const response=await fetch(placeholderProfile?`/api/profiles/${placeholderProfile}`:'/api/profiles',{
       method:placeholderProfile?'PUT':'POST',
       credentials:'same-origin',
-      headers:{'Content-Type':'application/json','X-Allen-Token':token},
+      headers:{'Content-Type':'application/json','X-Allen-Token':token,...(accessToken?{Authorization:`Bearer ${accessToken}`}:{})},
       body:JSON.stringify({name,level:'Premedia',avatar:'🐵'})
     });
     if(!response.ok)throw new Error('No pudimos guardar tu nombre. Inténtalo otra vez.');

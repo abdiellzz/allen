@@ -125,7 +125,8 @@ ALLEN no incluye modelos GGUF ni los descarga automáticamente.
 La aplicación principal:
 
 - escucha en `127.0.0.1`;
-- guarda SQLite localmente;
+- guarda SQLite localmente por defecto;
+- ofrece una copia de respaldo opcional en Supabase, cifrada en el dispositivo y enviada solo cuando el usuario lo solicita;
 - no necesita telemetría;
 - no publica conversaciones;
 - mantiene el modelo local fuera del repositorio.

@@ -15,7 +15,7 @@ from urllib.parse import urlencode, urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, Query
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -50,7 +50,8 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
     local_root=Path(os.environ.get('ALLEN_DATA_ROOT') or (Path(os.environ.get('LOCALAPPDATA',Path.home()/'.local/share'))/'ALLEN'))
     db=Database(db_path or os.environ.get('ALLEN_DB_PATH',local_root/'allen.sqlite3'))
     licensing=LicenseManager(local_root, ROOT/'config/license_public_key.pem')
-    licensing_required = (db_path is None) if require_license is None else bool(require_license)
+    cloud_runtime_default=os.environ.get('ALLEN_CLOUD_RUNTIME','').lower() in {'1','true','yes'}
+    licensing_required = (db_path is None and not cloud_runtime_default) if require_license is None else bool(require_license)
     library=Library(ROOT/'data/library')
     engine=ai or LocalAI()
     token=secrets.token_urlsafe(32)
@@ -61,7 +62,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
     access_key=secrets.token_urlsafe(32)
     launch_token=secrets.token_urlsafe(32)
     launch_token_used=False
-    local_access_required = (db_path is None) if require_local_access is None else bool(require_local_access)
+    local_access_required = (db_path is None and not cloud_runtime_default) if require_local_access is None else bool(require_local_access)
     teacher_auth_required = (db_path is None) if require_teacher_auth is None else bool(require_teacher_auth)
     privacy_epoch=0
     logger=logging.getLogger('allen')
@@ -111,7 +112,9 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
     def is_preview_host(value):
         return bool(value) and any(fnmatch(value,pattern) for pattern in preview_patterns)
 
-    allowed_hosts=['127.0.0.1','localhost','[::1]']+(['testserver'] if db_path else [])+preview_host_entries
+    cloud_host_entries=['*.vercel.app'] if cloud_runtime_default else []
+    cloud_host_entries.extend(host.strip() for host in os.environ.get('ALLEN_CLOUD_ALLOWED_HOSTS','').split(',') if host.strip())
+    allowed_hosts=['127.0.0.1','localhost','[::1]']+(['testserver'] if db_path else [])+preview_host_entries+cloud_host_entries
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=allowed_hosts)
 
     def security_headers(response,embedded_preview=False,preview_host=''):
@@ -122,7 +125,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
             frame_ancestors='*'
         else:
             frame_ancestors="'none'"
-        response.headers['Content-Security-Policy']=f"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors {frame_ancestors}; form-action 'self'"
+        response.headers['Content-Security-Policy']=f"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://gsuacnbifczkejubiodj.supabase.co; object-src 'none'; base-uri 'none'; frame-ancestors {frame_ancestors}; form-action 'self'"
         response.headers['X-Content-Type-Options']='nosniff'
         response.headers['Referrer-Policy']='no-referrer'
         response.headers['Cache-Control']='no-store'
@@ -189,14 +192,27 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
                 if origin_scheme not in {'http','https'} or not is_preview_host(origin_host):
                     return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
         else:
-            if origin and origin != str(request.base_url).rstrip('/'):
+            if cloud_runtime_default and origin:
+                try:
+                    origin_parts=urlsplit(origin)
+                    origin_host=hostname(origin_parts.hostname)
+                    forwarded_scheme=request.headers.get('x-forwarded-proto','').split(',')[0].strip().lower()
+                    expected_hosts={hostname(request.url.hostname),hostname(request.headers.get('x-forwarded-host','').split(',')[0])}
+                    expected_hosts.discard('')
+                    expected_scheme=forwarded_scheme or request.url.scheme
+                except ValueError:
+                    origin_host,origin_parts,expected_hosts,expected_scheme='',None,set(),''
+                if origin_host not in expected_hosts or origin_parts.scheme!=expected_scheme or expected_scheme!='https':
+                    return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
+            elif origin and origin != str(request.base_url).rstrip('/'):
                 return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
             if request.headers.get('sec-fetch-site')=='cross-site':
                 return secured(JSONResponse({'error':'Abre Allen desde su dirección local.'},403))
         if request.method in ('POST','PUT','DELETE','PATCH'):
             fair_auth_path=request.url.path.startswith('/api/fair/') or (fair_mode and request.url.path=='/api/teacher/security/unlock')
             expected_token=fair_token_value if fair_auth_path else token
-            if not secrets.compare_digest(request.headers.get('x-allen-token',''),expected_token):
+            cloud_bearer_auth = os.environ.get('ALLEN_CLOUD_RUNTIME','').lower() in {'1','true','yes'}
+            if not cloud_bearer_auth and not secrets.compare_digest(request.headers.get('x-allen-token',''),expected_token):
                 return secured(JSONResponse({'error':'Recarga Allen para continuar.'},403))
         teacher_security_paths={
             '/api/teacher/security/status',
@@ -244,8 +260,62 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
             body=await request.body()
             if len(body)>max_body:
                 return secured(JSONResponse({'error':'El archivo o texto es demasiado largo.'},413))
-        response=await call_next(request)
-        return secured(response)
+        cloud_account=None
+        cloud_client=None
+        cloud_context=None
+        from .cloud_runtime import enabled as cloud_runtime_enabled
+        if cloud_runtime_enabled() and request.url.path.startswith('/api/') and request.url.path not in {'/api/cloud/status','/api/health'}:
+            from .cloud_runtime import ACTIVE_DB_PATH, AccountDatabase, authenticate
+            import httpx
+            cloud_client=httpx.AsyncClient(timeout=httpx.Timeout(12.0,connect=5.0))
+            try:
+                identity=await authenticate(request,cloud_client)
+                if identity is None:
+                    await cloud_client.aclose()
+                    return secured(JSONResponse({'error':'Inicia sesión para abrir tus datos en la nube.','auth_required':True},401))
+                account_id,access_token=identity
+                cloud_account=await AccountDatabase.open(account_id,access_token,cloud_client)
+                cloud_context=ACTIVE_DB_PATH.set(cloud_account.path)
+                request.state.cloud_user_id=account_id
+            except TimeoutError:
+                await cloud_client.aclose()
+                return secured(JSONResponse({'error':'La base de tu cuenta está ocupada. Inténtalo de nuevo.'},503))
+            except Exception as exc:
+                logger.warning('Cloud account setup failed: %s',type(exc).__name__)
+                if cloud_account:
+                    await cloud_account.release()
+                await cloud_client.aclose()
+                return secured(JSONResponse({'error':'No pudimos abrir la base de tu cuenta. Tus datos no se modificaron.'},503))
+        try:
+            response=await call_next(request)
+            if cloud_account:
+                # Buffer only the API response so committed SQLite pages can be
+                # checkpointed and persisted before success is returned to the browser.
+                chunks=[]
+                async for chunk in response.body_iterator:
+                    chunks.append(chunk)
+                body=b''.join(chunks)
+                if response.status_code < 400:
+                    # Some safe-looking GET routes prune expired rows, so persist
+                    # every successful request rather than relying on the HTTP verb.
+                    await cloud_account.save()
+                if response.background is not None:
+                    await response.background()
+                response=Response(content=body,status_code=response.status_code,headers=dict(response.headers))
+            return secured(response)
+        except Exception as exc:
+            if cloud_account:
+                logger.warning('Cloud account request failed: %s',type(exc).__name__)
+                return secured(JSONResponse({'error':'No se pudo guardar el cambio en Supabase. Inténtalo otra vez.'},503))
+            raise
+        finally:
+            if cloud_context is not None:
+                from .cloud_runtime import ACTIVE_DB_PATH
+                ACTIVE_DB_PATH.reset(cloud_context)
+            if cloud_account:
+                await cloud_account.release()
+            if cloud_client:
+                await cloud_client.aclose()
 
     @app.exception_handler(RequestValidationError)
     async def validation(request,exc):
@@ -304,7 +374,24 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
 
     def teacher_unlocked(request):
         value=request.cookies.get('allen_teacher','')
-        return bool(value and secrets.compare_digest(value,teacher_session))
+        if not value:
+            return False
+        if cloud_runtime_default:
+            row=db.one('SELECT token_hash,expires_at FROM teacher_auth_session WHERE id=1')
+            if not row or row['expires_at']<=now():
+                return False
+            candidate=hashlib.sha256(value.encode('utf-8')).hexdigest()
+            return secrets.compare_digest(candidate,row['token_hash'])
+        return secrets.compare_digest(value,teacher_session)
+
+    def issue_teacher_session(request):
+        nonlocal teacher_session
+        teacher_session=secrets.token_urlsafe(32)
+        if cloud_runtime_default:
+            token_hash=hashlib.sha256(teacher_session.encode('utf-8')).hexdigest()
+            expires=(datetime.now(timezone.utc)+timedelta(hours=12)).isoformat()
+            db.execute("INSERT OR REPLACE INTO teacher_auth_session(id,token_hash,expires_at) VALUES(1,?,?)",(token_hash,expires))
+        return teacher_session
 
     def pin_digest(pin,salt_hex):
         return hashlib.scrypt(pin.encode('utf-8'),salt=bytes.fromhex(salt_hex),n=2**14,r=8,p=1,dklen=32).hex()
@@ -363,12 +450,13 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
         salt=secrets.token_bytes(16).hex()
         digest=pin_digest(value.pin,salt)
         db.execute("INSERT INTO teacher_security(id,salt,pin_hash,updated_at) VALUES(1,?,?,?)",(salt,digest,now()))
+        session=issue_teacher_session(request)
         response=JSONResponse({'configured':True,'unlocked':True})
-        response.set_cookie('allen_teacher',teacher_session,httponly=True,samesite='strict',secure=False,path='/')
+        response.set_cookie('allen_teacher',session,httponly=True,samesite='strict',secure=cloud_runtime_default,path='/')
         return response
 
     @app.post('/api/teacher/security/unlock')
-    def teacher_security_unlock(value:TeacherPin):
+    def teacher_security_unlock(value:TeacherPin,request:Request):
         nonlocal teacher_session
         now_mono=time.monotonic()
         teacher_failures[:]=[attempt for attempt in teacher_failures if now_mono-attempt<60]
@@ -382,15 +470,17 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
             teacher_failures.append(now_mono)
             raise HTTPException(403,'PIN de profesor incorrecto.')
         teacher_failures.clear()
-        teacher_session=secrets.token_urlsafe(32)
+        session=issue_teacher_session(request)
         response=JSONResponse({'configured':True,'unlocked':True})
-        response.set_cookie('allen_teacher',teacher_session,httponly=True,samesite='strict',secure=False,path='/')
+        response.set_cookie('allen_teacher',session,httponly=True,samesite='strict',secure=cloud_runtime_default,path='/')
         return response
 
     @app.post('/api/teacher/security/lock')
-    def teacher_security_lock():
+    def teacher_security_lock(request:Request):
         nonlocal teacher_session
         teacher_session=secrets.token_urlsafe(32)
+        if cloud_runtime_default:
+            db.execute('DELETE FROM teacher_auth_session WHERE id=1')
         response=JSONResponse({'configured':teacher_configured(),'unlocked':False})
         response.delete_cookie('allen_teacher',path='/')
         return response
@@ -406,6 +496,11 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
         response=JSONResponse({'ok':True})
         response.set_cookie('allen_mode','app',httponly=True,samesite='strict',secure=False,path='/')
         return response
+
+    @app.get('/api/cloud/status')
+    def cloud_status():
+        from .cloud_runtime import enabled
+        return {'required':enabled()}
 
     @app.get('/api/health')
     def health():
