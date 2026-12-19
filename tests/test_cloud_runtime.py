@@ -55,6 +55,68 @@ def test_cloud_home_allows_browser_cross_site_document_navigation(monkeypatch, t
     assert 'ALLEN' in response.text
 
 
+def test_cloud_roles_trust_only_supabase_app_metadata(monkeypatch):
+    from starlette.requests import Request
+    import httpx
+    from backend.cloud_runtime import authenticate
+
+    user_id = str(uuid.uuid4())
+    monkeypatch.setenv('ALLEN_SUPABASE_URL', 'https://example.supabase.co')
+    monkeypatch.setenv('ALLEN_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test')
+    monkeypatch.setenv('ALLEN_DATABASE_ENCRYPTION_KEY', base64.urlsafe_b64encode(os.urandom(32)).decode())
+
+    async def handle(request):
+        return httpx.Response(200, json={
+            'id': user_id,
+            'app_metadata': {'allen_role': 'teacher'},
+            'user_metadata': {'allen_role': 'admin'},
+        })
+
+    async def verify():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+            request = Request({'type': 'http', 'headers': [(b'authorization', b'Bearer test-token')]})
+            return await authenticate(request, client)
+
+    assert asyncio.run(verify()) == (user_id, 'test-token', 'teacher')
+
+
+def test_cloud_roles_default_to_student_for_unrecognized_metadata(monkeypatch):
+    from starlette.requests import Request
+    import httpx
+    from backend.cloud_runtime import authenticate
+
+    user_id = str(uuid.uuid4())
+    monkeypatch.setenv('ALLEN_SUPABASE_URL', 'https://example.supabase.co')
+    monkeypatch.setenv('ALLEN_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test')
+    monkeypatch.setenv('ALLEN_DATABASE_ENCRYPTION_KEY', base64.urlsafe_b64encode(os.urandom(32)).decode())
+
+    async def handle(request):
+        return httpx.Response(200, json={'id': user_id, 'app_metadata': {'allen_role': 'root'}})
+
+    async def verify():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+            request = Request({'type': 'http', 'headers': [(b'authorization', b'Bearer test-token')]})
+            return await authenticate(request, client)
+
+    assert asyncio.run(verify()) == (user_id, 'test-token', 'student')
+
+
+def test_cloud_student_role_cannot_enter_teacher_api(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    from backend.app import create_app
+    import backend.cloud_runtime as cloud_runtime
+
+    monkeypatch.setenv('ALLEN_CLOUD_RUNTIME', 'true')
+    async def student_identity(request, client):
+        return str(uuid.uuid4()), 'verified-token', 'student'
+    monkeypatch.setattr(cloud_runtime, 'authenticate', student_identity)
+    application = create_app(str(tmp_path / 'role-gate.sqlite3'))
+    with TestClient(application) as client:
+        response = client.get('/api/teacher/courses')
+    assert response.status_code == 403
+    assert response.json()['role_required'] == 'teacher'
+
+
 def test_cloud_databases_are_separate_per_authenticated_user():
     os.environ['ALLEN_SUPABASE_URL'] = 'https://example.supabase.co'
     os.environ['ALLEN_SUPABASE_PUBLISHABLE_KEY'] = 'sb_publishable_test'

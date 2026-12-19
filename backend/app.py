@@ -63,7 +63,9 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
     launch_token=secrets.token_urlsafe(32)
     launch_token_used=False
     local_access_required = (db_path is None and not cloud_runtime_default) if require_local_access is None else bool(require_local_access)
-    teacher_auth_required = (db_path is None) if require_teacher_auth is None else bool(require_teacher_auth)
+    # Cloud accounts use verified Supabase app_metadata roles; the PIN gate is
+    # retained only for the standalone desktop runtime.
+    teacher_auth_required = (db_path is None and not cloud_runtime_default) if require_teacher_auth is None else bool(require_teacher_auth)
     privacy_epoch=0
     logger=logging.getLogger('allen')
     if not logger.handlers:
@@ -293,7 +295,19 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
                 if identity is None:
                     await cloud_client.aclose()
                     return secured(JSONResponse({'error':'Inicia sesión para abrir tus datos en la nube.','auth_required':True},401))
-                account_id,access_token=identity
+                account_id,access_token,cloud_role=identity
+                request.state.cloud_role=cloud_role
+                role_rank={'student':1,'teacher':2,'admin':3}
+                required_role=None
+                if request.url.path.startswith('/api/teacher/') or request.url.path in {'/api/fair/exit'}:
+                    required_role='teacher'
+                elif request.url.path.startswith(('/api/backup/','/api/recovery/')):
+                    required_role='teacher'
+                elif request.url.path.startswith('/api/system/') or (request.url.path=='/api/settings' and request.method in {'PUT','PATCH'}):
+                    required_role='admin'
+                if required_role and role_rank.get(cloud_role,0)<role_rank[required_role]:
+                    await cloud_client.aclose()
+                    return secured(JSONResponse({'error':f'Esta acción requiere el rol {required_role}.','role_required':required_role,'role':cloud_role},403))
                 cloud_account=await AccountDatabase.open(account_id,access_token,cloud_client)
                 cloud_context=ACTIVE_DB_PATH.set(cloud_account.path)
                 request.state.cloud_user_id=account_id
@@ -418,7 +432,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
 
 
     @app.get('/api/bootstrap')
-    def bootstrap():
+    def bootstrap(request:Request):
         db.prune()
         license_status = licensing.status() if licensing_required else {
             'required': False,
@@ -435,6 +449,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
             settings=db.settings().model_dump(),
             catalog=catalog(),
             teacher_security={'required':teacher_auth_required,'configured':teacher_configured()},
+            cloud_role=getattr(request.state,'cloud_role','local'),
         )
 
     @app.get('/api/license/status')
@@ -511,7 +526,7 @@ def create_app(db_path=None, ai=None, require_license=None, require_local_access
 
     @app.post('/api/fair/exit')
     def fair_exit(request:Request):
-        if not teacher_unlocked(request):
+        if teacher_auth_required and not teacher_unlocked(request):
             return JSONResponse({'error':'Se requiere el PIN de profesor para salir del Modo Feria.','teacher_auth_required':True},403)
         response=JSONResponse({'ok':True})
         response.set_cookie('allen_mode','app',httponly=True,samesite='strict',secure=False,path='/')

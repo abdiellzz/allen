@@ -14,6 +14,20 @@ En instalaciones de escritorio, el modo normal sigue usando su SQLite local. La 
 - La interfaz permite además guardar/restaurar un respaldo manual cifrado con una contraseña que solo conoce el usuario. Esa contraseña no se conserva ni se transmite con el respaldo.
 - La función usa un bloqueo con vencimiento por usuario para evitar que dos peticiones sobrescriban simultáneamente su archivo de base.
 
+## Roles cloud
+
+En Vercel no se usa el PIN local de profesor como mecanismo de autorización. Cada solicitud API exige un access token válido de Supabase Auth; la función obtiene el rol desde `app_metadata.allen_role` devuelto por el endpoint verificado de Supabase. No se confía en `user_metadata`, porque el usuario puede modificarlo desde el cliente. Si el rol falta o no es válido, el acceso queda limitado a `student`.
+
+| Rol | Permisos cloud |
+| --- | --- |
+| `student` | Funciones de aprendizaje y datos de su propia cuenta. |
+| `teacher` | Lo anterior, Teacher Studio, Feria, respaldos y recuperación de su propia cuenta. |
+| `admin` | Lo anterior y configuración global de esa cuenta (`/api/settings`) y API de sistema. |
+
+La base de datos sigue aislada por UUID de usuario: asignar `teacher` o `admin` **no** concede acceso a los datos de otras cuentas. Todavía no hay organización/clases compartidas ni consola Allen para asignar roles. Para asignar uno, un administrador del proyecto debe usar Supabase Auth Admin API para actualizar `app_metadata`, por ejemplo `{ "allen_role": "teacher" }`; nunca colocar una `service_role` key en el navegador ni en el repositorio. El usuario no puede elevar su rol editando su perfil normal.
+
+En escritorio se conserva el PIN local de profesor. La modificación del rol cloud no desactiva autenticación, aislamiento de datos, autorización de rutas ni cifrado.
+
 ## Configuración necesaria en Vercel
 
 Crear estas variables **en el proyecto correcto**:

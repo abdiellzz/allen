@@ -153,12 +153,12 @@ class AccountDatabase:
             await self.release()
 
 
-async def authenticate(request, client: httpx.AsyncClient) -> tuple[str, str] | None:
+async def authenticate(request, client: httpx.AsyncClient) -> tuple[str, str, str] | None:
     authorization = request.headers.get('authorization', '')
     scheme, _, token = authorization.partition(' ')
     if scheme.lower() != 'bearer' or not token or len(token) > 8192:
         return None
-    url, key = _settings()
+    url, key, _ = _settings()
     response = await client.get(
         f'{url}/auth/v1/user',
         headers={'apikey': key, 'Authorization': f'Bearer {token}'},
@@ -173,4 +173,10 @@ async def authenticate(request, client: httpx.AsyncClient) -> tuple[str, str] | 
         uuid.UUID(user_id)
     except (ValueError, AttributeError):
         return None
-    return user_id, token
+    # Only Supabase app_metadata is trusted for authorization. user_metadata is
+    # user-editable and must never grant elevated Allen roles.
+    app_metadata = user.get('app_metadata') if isinstance(user.get('app_metadata'), dict) else {}
+    role = app_metadata.get('allen_role', 'student')
+    if role not in {'admin', 'teacher', 'student'}:
+        role = 'student'
+    return user_id, token, role
