@@ -8,3 +8,23 @@ test('Plan Allen page exposes the required planning fields',()=>{
   assert.ok(html.includes('PLAN ALLEN'));
   assert.ok(html.toLowerCase().includes('estudio activo'));
 });
+
+import {renderPlan, bindSession} from '../frontend/components/study-session.js';
+
+test('priority explanation is escaped and older plans still render',()=>{
+  assert.doesNotMatch(renderPlan({days:[]}), /Empezamos con/);
+  const html=renderPlan({plan:{priority:{topic:'<tema>',reasons:['<motivo>']},days:[]}});
+  assert.match(html,/&lt;tema&gt;/);
+  assert.match(html,/&lt;motivo&gt;/);
+});
+
+test('a rejected pause keeps the session open and offers a retry',async()=>{
+  const stage={innerHTML:'sesión',setAttribute(){},removeAttribute(){}};
+  let notice;
+  bindSession(stage,{plan:{days:[{activities:[{}]}]}},{id:5},{
+    profileId:1,api:async()=>{throw Error('offline');},toast:value=>notice=value
+  });
+  await stage.onclick({target:{closest:s=>s==='[data-end-session]'}});
+  assert.equal(stage.innerHTML,'sesión');
+  assert.match(notice,/guardado/);
+});

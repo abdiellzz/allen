@@ -121,3 +121,7 @@ body.allen-shell #content{padding:4px 14px 32px}
 @media(max-width:700px){.allen-decor-svg,.allen-sil,.allen-comet{display:none}
 .allen-wave{height:80px}}
 html[data-theme="dark"] .allen-decor{opacity:.4}
+
+/* Keep the account menu above the page's stacking context. */
+body.allen-shell .allen-bar { z-index:40; }
+body.allen-shell .who-menu { max-height:calc(100dvh - 96px); overflow-y:auto; }

@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
+import logging
+from contextlib import closing
 import os
 import sqlite3
 import time
@@ -47,6 +50,7 @@ class AccountDatabase:
         self.client = client
         self.url, self.key, self.encryption_key = _settings()
         self.lock_token = str(uuid.uuid4())
+        self._saved_digest = None
         self.existed = False
         self.locked = False
 
@@ -105,15 +109,27 @@ class AccountDatabase:
         except Exception as exc:
             raise RuntimeError('The stored account database could not be decrypted.') from exc
         self.path.write_bytes(database)
+        self._saved_digest = hashlib.sha256(database).digest()
         self.existed = True
         return True
 
     async def save(self) -> None:
         # SQLite may leave committed pages in its WAL until checkpointed.
-        with sqlite3.connect(self.path, timeout=10) as connection:
-            connection.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+        if not self.locked or not self.path.is_file():
+            raise RuntimeError('Account workspace is unavailable.')
+        with closing(sqlite3.connect(self.path, timeout=10)) as connection:
+            busy, _, _ = connection.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
+            if busy:
+                raise RuntimeError('Account checkpoint is incomplete.')
+        if self.path.stat().st_size + 36 > 50_000_000:
+            raise RuntimeError('This account database exceeds the private storage limit.')
+        database = self.path.read_bytes()
+        digest = hashlib.sha256(database).digest()
+        if digest == self._saved_digest:
+            logging.getLogger('allen.cloud').info('account_upload_skipped bytes=%d', len(database))
+            return
         nonce = os.urandom(12)
-        ciphertext = AESGCM(self.encryption_key).encrypt(nonce, self.path.read_bytes(), self.user_id.encode())
+        ciphertext = AESGCM(self.encryption_key).encrypt(nonce, database, self.user_id.encode())
         encrypted = b'ALLENDB1' + nonce + ciphertext
         if len(encrypted) > 50_000_000:
             raise RuntimeError('This account database exceeds the private storage limit.')
@@ -126,12 +142,17 @@ class AccountDatabase:
             },
             content=encrypted,
         )
-        if response.is_error:
+        if not response.is_success:
             raise RuntimeError('Supabase could not save this account database.')
+        self._saved_digest = digest
+        self.existed = True
+        logging.getLogger('allen.cloud').info('account_uploaded bytes=%d', len(encrypted))
 
     @classmethod
     async def open(cls, user_id: str, access_token: str, client: httpx.AsyncClient) -> 'AccountDatabase':
-        path = Path('/tmp/allen-cloud-accounts') / f'{user_id}.sqlite3'
+        directory = Path('/tmp/allen-cloud-accounts') / str(uuid.UUID(user_id))
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        path = directory / f'{uuid.uuid4()}.sqlite3'
         account = cls(user_id, access_token, path, client)
         await account.acquire()
         try:
@@ -141,8 +162,8 @@ class AccountDatabase:
                 from .database import Database
                 Database(path)
             return account
-        except Exception:
-            await account.release()
+        except BaseException:
+            await account.close(persist=False)
             raise
 
     async def close(self, persist: bool) -> None:
@@ -150,7 +171,11 @@ class AccountDatabase:
             if persist:
                 await self.save()
         finally:
-            await self.release()
+            try:
+                await self.release()
+            finally:
+                for suffix in ('-wal', '-shm', '-journal', ''):
+                    Path(str(self.path) + suffix).unlink(missing_ok=True)
 
 
 async def authenticate(request, client: httpx.AsyncClient) -> tuple[str, str, str] | None:
@@ -177,6 +202,6 @@ async def authenticate(request, client: httpx.AsyncClient) -> tuple[str, str, st
     # user-editable and must never grant elevated Allen roles.
     app_metadata = user.get('app_metadata') if isinstance(user.get('app_metadata'), dict) else {}
     role = app_metadata.get('allen_role', 'student')
-    if role not in {'admin', 'teacher', 'student'}:
+    if not isinstance(role, str) or role not in {'admin', 'teacher', 'student'}:
         role = 'student'
     return user_id, token, role

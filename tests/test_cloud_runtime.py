@@ -151,6 +151,7 @@ def test_cloud_databases_are_separate_per_authenticated_user():
 
 async def _verify_account_isolation():
     objects = {}
+    uploads = []
 
     async def handle(request):
         path = request.url.path
@@ -164,6 +165,7 @@ async def _verify_account_isolation():
             return httpx.Response(200, content=content) if content else httpx.Response(404)
         if request.method == 'POST' and '/storage/v1/object/' in path:
             object_key = path.split('/allen-account-databases/', 1)[1]
+            uploads.append(object_key)
             objects[object_key] = request.content
             return httpx.Response(200, json={'Key': object_key})
         return httpx.Response(500)
@@ -177,15 +179,30 @@ async def _verify_account_isolation():
         try:
             assert first.path != second.path
             assert first.path.exists() and second.path.exists()
+            assert first.path.parent != second.path.parent
+            import sqlite3
+            from contextlib import closing
+            with closing(sqlite3.connect(first.path)) as conn:
+                conn.execute('PRAGMA user_version = 123')
+            original = first.path.read_bytes(), second.path.read_bytes()
+            assert original[0] != original[1]
             await first.close(persist=True)
             await second.close(persist=True)
 
+            assert not first.path.exists() and not second.path.exists()
             first_again = await AccountDatabase.open(first_id, 'first-token', client)
             second_again = await AccountDatabase.open(second_id, 'second-token', client)
             try:
                 assert first_again.existed and second_again.existed
-                assert first_again.path.read_bytes() == first.path.read_bytes()
-                assert second_again.path.read_bytes() == second.path.read_bytes()
+                assert first_again.path.read_bytes() == original[0]
+                assert second_again.path.read_bytes() == original[1]
+                for _ in range(5):
+                    await first_again.save()
+                assert len(uploads) == 2
+                with closing(sqlite3.connect(first_again.path)) as conn:
+                    conn.execute('PRAGMA user_version = 124')
+                await first_again.save()
+                assert len(uploads) == 3
                 assert first_id in next(key for key in objects if first_id in key)
                 assert second_id in next(key for key in objects if second_id in key)
             finally:
@@ -196,3 +213,20 @@ async def _verify_account_isolation():
             await second.close(persist=False)
     finally:
         await client.aclose()
+
+
+def test_cloud_permissions_matrix():
+    from backend.cloud_policy import denied_role
+    for path, method, minimum in [
+        ('/api/system/recovery/snapshot', 'POST', 'admin'),
+        ('/api/settings', 'PUT', 'admin'),
+        ('/api/teacher/import', 'POST', 'teacher'),
+        ('/api/backup/export', 'POST', 'teacher'),
+        ('/api/profiles/2', 'DELETE', 'teacher'),
+    ]:
+        for role in ('student', 'unknown'):
+            assert denied_role(path, method, role) == minimum
+        assert denied_role(path, method, 'admin') is None
+        assert denied_role(path, method, 'teacher') == ('admin' if minimum == 'admin' else None)
+    assert denied_role('/api/study-plans', 'POST', 'student') is None
+    assert denied_role('/api/settings', 'GET', 'student') is None

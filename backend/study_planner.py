@@ -1,31 +1,50 @@
 from __future__ import annotations
+import json
 from datetime import datetime, timedelta
-from .time_utils import local_day, local_day_iso
+from .time_utils import local_day
 
 TECHNIQUES=("Descubre","Recupera","Explica","Mezcla","Representa","Revisa")
 
-def _parse_deadline(value:str):
-    target=datetime.strptime(value,"%Y-%m-%d").date()
-    if target < local_day():
-        raise ValueError("La fecha objetivo no puede estar en el pasado.")
+def _parse_deadline(value: str, today):
+    target = datetime.strptime(value, "%Y-%m-%d").date()
+    if target < today or (target - today).days > 365:
+        raise ValueError("La fecha debe estar entre hoy y los próximos 365 días.")
     return target
 
+
 def _weak_topics(quiz_rows, topics):
-    scores={t:0 for t in topics}
-    for row in quiz_rows or []:
-        result=row.get("result")
-        if isinstance(result,str):
-            import json
-            try: result=json.loads(result)
-            except Exception: result={}
-        for topic in result.get("review",[]) if isinstance(result,dict) else []:
-            for t in topics:
-                if t.lower() in str(topic).lower() or str(topic).lower() in t.lower():
-                    scores[t]+=3
+    """Newest first. A later mastery supersedes older errors for that topic."""
+    scores = dict.fromkeys(topics, 0)
+    resolved = set()
+    for row in quiz_rows or ():
+        result = row.get("result")
+        if isinstance(result, str):
+            try:
+                result = json.loads(result)
+            except ValueError:
+                continue
+        if not isinstance(result, dict):
+            continue
+        for field in ("review", "mastered"):
+            values = result.get(field)
+            if not isinstance(values, list):
+                continue
+            labels = {v.strip().casefold() for v in values if isinstance(v, str) and v.strip()}
+            for topic in topics:
+                if topic in resolved:
+                    continue
+                key = topic.casefold()
+                if key in labels:
+                    if field == "mastered":
+                        resolved.add(topic)
+                    else:
+                        scores[topic] += 3
+                elif field == "review" and any(key in v or v in key for v in labels):
+                    scores[topic] += 1
     return scores
 
-def _due_topics(cards, topics):
-    today=local_day_iso()
+
+def _due_topics(cards, topics, today):
     due={t:0 for t in topics}
     for card in cards or []:
         if card.get("due","9999-12-31")<=today:
@@ -37,13 +56,21 @@ def _due_topics(cards, topics):
 def build_plan(subject,topics,deadline,minutes_per_day,level,goal,quiz_rows=None,cards=None,progress=None):
     topics=[t.strip() for t in topics if t and t.strip()]
     if not topics: topics=[subject]
-    target=_parse_deadline(deadline)
-    days=max(1,(target-local_day()).days+1)
-    weak=_weak_topics(quiz_rows,topics); due=_due_topics(cards,topics)
-    ranked=sorted(topics,key=lambda t:(weak.get(t,0)+due.get(t,0),-topics.index(t)),reverse=True)
+    today = local_day()
+    target = _parse_deadline(deadline, today)
+    days=max(1,(target-today).days+1)
+    weak=_weak_topics(quiz_rows,topics); due=_due_topics(cards,topics,today.isoformat())
+    ranked = sorted(topics, key=lambda t: weak[t] + due[t], reverse=True)
+    first = ranked[0]
+    reasons = []
+    if weak[first]:
+        reasons.append("errores recientes en temas relacionados")
+    if due[first]:
+        reasons.append(f"{due[first]} tarjeta(s) por repasar")
+    priority = {"topic": first, "reasons": reasons}
     plan_days=[]
     for i in range(days):
-        current=local_day()+timedelta(days=i)
+        current=today+timedelta(days=i)
         is_last=current==target
         budget=minutes_per_day
         activities=[]
@@ -61,7 +88,7 @@ def build_plan(subject,topics,deadline,minutes_per_day,level,goal,quiz_rows=None
             if remaining>0:
                 activities.append(dict(type="spaced_review",topic=ranked[(i+1)%len(ranked)],minutes=remaining,label="Revisión espaciada / flashcards"))
         plan_days.append(dict(date=current.isoformat(),activities=activities,status="planned"))
-    return dict(subject=subject,goal=goal,deadline=deadline,minutes_per_day=minutes_per_day,level=level,topics=topics,days=plan_days,weak_topics=[t for t in ranked if weak.get(t,0)>0],due_card_topics=[t for t in ranked if due.get(t,0)>0])
+    return dict(priority=priority,subject=subject,goal=goal,deadline=deadline,minutes_per_day=minutes_per_day,level=level,topics=topics,days=plan_days,weak_topics=[t for t in ranked if weak.get(t,0)>0],due_card_topics=[t for t in ranked if due.get(t,0)>0])
 
 def cornell_guide(text,title="Guía Cornell"):
     clean=" ".join(str(text).split())

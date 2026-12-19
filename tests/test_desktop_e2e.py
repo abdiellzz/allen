@@ -49,8 +49,13 @@ def test_desktop_guided_learning_smoke_and_viewports():
                 console_security_errors=[]
                 page.on("console",lambda msg: console_security_errors.append(msg.text) if "Refused to apply inline style" in msg.text or "Content Security Policy" in msg.text else None)
                 page.goto(base+"/teacher",wait_until="networkidle")
-                page.get_by_role("heading",name="¿Qué quieres descubrir hoy?").wait_for()
-                assert page.locator(".brand-mascot").count()==1
+                page.locator('#content h1 #nom').wait_for()
+                assert page.locator('.brand[href="#Inicio"]').is_visible()
+                assert page.locator('#content .mas').is_visible()
+                def menu(selector):
+                    if not page.locator('#who-menu').is_visible():
+                        page.locator('#who').click()
+                    page.locator('#who-menu '+selector).click()
 
                 for width,height in ((1280,720),(1366,768),(1440,900),(1920,1080)):
                     page.set_viewport_size({"width":width,"height":height})
@@ -67,16 +72,16 @@ def test_desktop_guided_learning_smoke_and_viewports():
                 assert page.locator("#command-palette").get_attribute("hidden") is not None
 
                 theme_before=page.evaluate("document.documentElement.dataset.theme")
-                page.locator("#theme-toggle").click()
+                menu("#theme-toggle")
+                page.keyboard.press("Escape")
                 theme_after=page.evaluate("document.documentElement.dataset.theme")
                 assert theme_after != theme_before
 
-                page.locator('[data-page="Cursos"]').first.click()
+                menu('[data-page="Cursos"]')
                 page.get_by_role("heading",name="Aprende con una ruta, no con páginas sueltas.").wait_for()
                 assert page.locator("img[src*='allen-course-official.svg']").count()>=1
 
-                page.locator('[data-workspace-mode="teacher"]').click()
-                page.locator('[data-page="Teacher Studio"]').first.click()
+                menu('[data-page="Teacher Studio"]')
                 page.get_by_role("heading",name="Diseña, revisa y mejora cursos con trazabilidad.").wait_for()
                 assert page.locator("#course-file").count()==1
                 assert page.locator("img[src*='allen-teaching-official.svg']").count()>=1
@@ -108,8 +113,7 @@ def test_desktop_guided_learning_smoke_and_viewports():
                 page.get_by_role("button",name="Publicar").click()
                 page.get_by_text("Publicado",exact=True).wait_for()
 
-                page.locator('[data-workspace-mode="student"]').click()
-                page.locator('[data-page="Cursos"]').first.click()
+                menu('[data-page="Cursos"]')
                 page.locator("#student-course-list").get_by_role("heading",name="Curso E2E").wait_for()
                 page.get_by_role("button",name="Diagnóstico y empezar").click()
                 page.locator("#diagnostic-form").wait_for()
@@ -122,11 +126,11 @@ def test_desktop_guided_learning_smoke_and_viewports():
                 page.locator(".allen-step-rail").wait_for()
                 assert page.locator(".guided-course-shell").count()==1
 
-                page.locator('[data-page="Tarjetas"]').first.click()
+                menu('[data-page="Tarjetas"]')
                 page.get_by_text("¡Todo al día!").wait_for()
                 assert "${AllenMascot" not in page.locator("#content").inner_text()
 
-                page.locator('[data-page="Configuración"]').first.click()
+                menu('[data-page="Configuración"]')
                 page.get_by_text("PROTECCIÓN DE DATOS").wait_for()
                 page.get_by_role("button",name="Comprobar estado").click()
                 page.get_by_text("Base íntegra").wait_for()

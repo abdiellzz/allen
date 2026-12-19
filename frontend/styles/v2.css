@@ -468,3 +468,9 @@ body.license-locked main{min-height:calc(100vh - 120px);display:grid;place-items
 .settings-visual{object-fit:contain}
 .progress-visual{width:150px;border-radius:16px}
 .recovery-visual{width:140px}
+
+.v4-mastery-donut {
+ display:inline-grid; place-items:center; width:5rem; height:5rem; border-radius:50%;
+ background:radial-gradient(closest-side,var(--rd-surface) 76%,transparent 77%),
+ conic-gradient(#26805c calc(100% * var(--strong) / var(--total)),#e0e5e1 0);
+}

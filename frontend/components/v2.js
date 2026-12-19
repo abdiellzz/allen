@@ -125,3 +125,8 @@ export function libraryVisual(subject='General'){
  if(key.includes('ia'))return '/static/assets/allen-ai-lab.svg';
  return '/static/assets/allen-reading-desk.svg';
 }
+
+export function homeV2Extras({progress={},memory={}}={}){
+ const topic=memory.last_topic ? ' · '+esc(memory.last_topic) : '';
+ return `<aside class="home-rail" aria-label="Tu actividad">${Number(progress.minutes)||0} min · ${Number(progress.xp)||0} XP${topic}</aside>`;
+}

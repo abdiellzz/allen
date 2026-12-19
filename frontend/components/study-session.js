@@ -1,9 +1,9 @@
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 export function planAllenPage(level='Premedia'){
- return `<div class="v2-page-heading"><div><span class="eyebrow">PLAN ALLEN</span><h1>Planifica cómo vas a aprender.</h1><p>Allen organiza temas, práctica y repasos según tu tiempo, tu objetivo y tu progreso local.</p></div></div>
+ return `<div class="v2-page-heading"><div><span class="eyebrow">PLAN ALLEN</span><h1>Planifica cómo vas a aprender.</h1><p>Allen organiza temas, práctica y repasos según tu tiempo, tu objetivo y tu progreso.</p></div></div>
  <section class="v2-adventure-hero">
-  <div><span class="eyebrow">ESTUDIO ACTIVO</span><h2>Menos “leer todo”. Más recuperar, practicar y revisar.</h2><p>El plan se construye offline con reglas pedagógicas y usa tu historial local para priorizar temas débiles y tarjetas pendientes.</p></div>
+  <div><span class="eyebrow">ESTUDIO ACTIVO</span><h2>Menos “leer todo”. Más recuperar, practicar y revisar.</h2><p>Allen usa tus evaluaciones y tarjetas pendientes para elegir qué practicar primero.</p></div>
   <img src="/static/assets/allen-study.svg" alt="Allen organizando una sesión de estudio">
  </section>
  <section class="panel">
@@ -48,10 +48,15 @@ function activityIcon(type){
  return ({explanation:'01',retrieval:'02',practice:'03',spaced_review:'04',simulation:'EX',review:'R'})[type]||'•';
 }
 
-function renderPlan(plan){
+export function renderPlan(plan){
+ const priority = (plan.plan ?? plan).priority;
+ const explanation = priority?.reasons?.length
+  ? `<p role="status">Empezamos con <strong>${esc(priority.topic)}</strong> por ${esc(priority.reasons.join(' y '))}.</p>`
+  : '';
  const days=plan.plan?.days||plan.days||[];
  return `<section class="plan-allen-shell">
   <div class="row spaced"><div><span class="eyebrow">PLAN ALLEN · ${esc(plan.subject)}</span><h2>${esc(plan.goal)}</h2><p>${esc((plan.topics||plan.plan?.topics||[]).join(' · '))}</p></div><button class="primary" data-start-plan="${plan.id}">Iniciar sesión de hoy</button></div>
+  ${explanation}
   <div class="plan-allen-days">${days.map((d,i)=>`<article><div class="row spaced"><strong>Día ${i+1}</strong><span>${esc(d.date)}</span></div>${d.activities.map(a=>`<div class="plan-activity"><b>${activityIcon(a.type)}</b><span><strong>${esc(a.label)}</strong><small>${a.minutes} min · ${esc(a.topic)}</small></span></div>`).join('')}</article>`).join('')}</div>
  </section>`;
 }
@@ -96,6 +101,10 @@ export async function bindPlanAllen(root,{api,profileId,profile,go,toast}){
   try{
    const plan=await api('/study-plans/'+b.dataset.startPlan+'?profile_id='+profileId);
    const session=await api('/study-plans/'+b.dataset.startPlan+'/start?profile_id='+profileId,'POST',{});
+   if(session.status==='completed'){
+    stage.innerHTML='<section class="panel" role="status"><h2>Ya completaste la sesión de hoy</h2><p>Tu avance está guardado.</p></section>';
+    return;
+   }
    stage.innerHTML=renderSession(plan,session);
    bindSession(stage,plan,session,{api,profileId,go,toast});
    stage.scrollIntoView({behavior:'smooth',block:'start'});
@@ -154,26 +163,37 @@ export async function bindPlanAllen(root,{api,profileId,profile,go,toast}){
  await refresh();
 }
 
-function bindSession(stage,plan,session,{api,profileId,go,toast}){
+export function bindSession(stage,plan,session,{api,profileId,go,toast}){
  const day=(plan.plan?.days||[]).find(d=>d.date===session.day)||(plan.plan?.days||[])[0];let index=Math.min(session.current_activity_index||0,Math.max(0,(day?.activities?.length||1)-1));
  const show=()=>{const activity=day.activities[index];stage.querySelector('#session-activity').innerHTML=renderActivity(activity,index,day.activities.length);stage.querySelector('#session-progress').value=index;};
+ let pending=false;
  stage.onclick=async e=>{
+  if(pending)return;
+  pending=true;
+  stage.setAttribute('aria-busy','true');
+  try {
   const action=e.target.closest('[data-session-action]')?.dataset.sessionAction;
   if(action){
    const kind=action==='skip'?'skipped':action==='hint'?'hint':action==='understood'?'understood':action==='not_understood'?'not_understood':'started';
-   await api('/study-sessions/'+session.id+'/event','POST',{profile_id:profileId,kind,activity_index:index,note:''}).catch(()=>{});
+   await api('/study-sessions/'+session.id+'/event','POST',{profile_id:profileId,kind,activity_index:index,note:''});
    const activity=day.activities[index];
    if(action==='hint'||action==='explain'||action==='not_understood'){go('Tutor');setTimeout(()=>{const input=document.querySelector('#chat-input');if(input){input.value=(action==='hint'?'Dame una pista sin revelar la respuesta sobre ':'Explícame de otra forma, con un ejemplo concreto, ')+activity.topic;input.focus();}},50);}
    if(action==='skip'){if(index<day.activities.length-1){index++;show();}else toast('Sesión terminada.');}
    return;
   }
   if(e.target.closest('[data-session-next]')){
-   await api('/study-sessions/'+session.id+'/event','POST',{profile_id:profileId,kind:index===day.activities.length-1?'completed':'understood',activity_index:index,note:''}).catch(()=>{});
+   await api('/study-sessions/'+session.id+'/event','POST',{profile_id:profileId,kind:index===day.activities.length-1?'completed':'understood',activity_index:index,note:''});
    if(index<day.activities.length-1){index++;show();}else{stage.innerHTML='<section class="panel"><h2>Sesión completada</h2><p>Buen trabajo. Allen usará este avance para tu próxima recomendación.</p></section>';toast('Sesión Allen completada.');}
   }
   if(e.target.closest('[data-end-session]')){
-   await api('/study-sessions/'+session.id+'/event','POST',{profile_id:profileId,kind:'paused',activity_index:index,note:'Sesión pausada por el estudiante.'}).catch(()=>{});
+   await api('/study-sessions/'+session.id+'/event','POST',{profile_id:profileId,kind:'paused',activity_index:index,note:'Sesión pausada por el estudiante.'});
    stage.innerHTML='<section class="panel"><h2>Sesión en pausa</h2><p>Tu progreso quedó guardado. Puedes continuar desde este mismo paso cuando vuelvas.</p></section>';
+  }
+  } catch {
+   toast('No pudimos confirmar el guardado. Revisa tu conexión y vuelve a intentarlo.');
+  } finally {
+   pending=false;
+   stage.removeAttribute('aria-busy');
   }
  };
 }

@@ -1,8 +1,9 @@
+import {continuityPanel,recommendationPanel,masteryPanel,reviewPanel} from './components/continuity.js';
 import {actions,actionBar,welcome,memoryForm,savedPage,studyControls,bindStudy,resetStudy} from './components/learning.js';
 import {icon,AllenMascot,AllenLoader,EmptyState} from './components/ui.js';
 import {api,setToken,streamChat} from './services.js';
 import {escapeHTML as esc,markdown} from './components/markdown.js';
-import {chatV2Bar,chatActionText,libraryVisual,studyMethodPage} from './components/v2.js';
+import {homeV2Extras,chatV2Bar,chatActionText,libraryVisual,studyMethodPage} from './components/v2.js';
 import {planAllenPage,bindPlanAllen} from './components/study-session.js';
 import {adventureContinuityPage,bindAdventureContinuity} from './components/adventure-session.js';
 import {teacherStudioPage,bindTeacherStudio,coursesPage,bindCourses} from './components/course-studio.js';
@@ -34,12 +35,7 @@ let rememberedProfile=1;try{rememberedProfile=Number(localStorage.getItem('allen
 let storedTheme='light';try{storedTheme=localStorage.getItem('allen-theme')||'light';}catch{}
 if(!['light','dark'].includes(storedTheme))storedTheme='light';
 document.documentElement.dataset.theme=storedTheme;
-// A device without a student name starts on the welcome screen first.
-// Every launch starts on the welcome screen that asks for the student's name.
-try{
- if(sessionStorage.getItem('allen-just-named')){sessionStorage.removeItem('allen-just-named');}
- else if(location.pathname!=='/welcome'&&!cloudRuntimeRequired){location.replace('/welcome');}
-}catch{}
+// render() checks the active profile after bootstrap before showing welcome.
 let state={profiles:[],settings:{},catalog:{},profile:rememberedProfile,page:'Inicio',model:null,license:null};
 let chat={messages:[],id:null,controller:null},quiz=null,pageEpoch=0;
 let lastActivity=Date.now();
@@ -195,6 +191,75 @@ document.addEventListener('click',e=>{const button=e.target.closest('[data-page]
 
 $('.skip').onclick=e=>{e.preventDefault();content.focus();content.scrollIntoView();};
 $('#profile-select').addEventListener('change',async e=>{chat.controller?.abort();state.profile=Number(e.target.value);resetStudy();updateProfiles();chat={messages:[],id:null,controller:null};quiz=null;await render();});
+$('#theme-toggle').onclick=()=>{
+ const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ document.documentElement.dataset.theme=theme;
+ try{localStorage.setItem('allen-theme',theme);}catch{}
+};
+const palette=document.createElement('dialog');
+palette.id='command-palette';
+palette.hidden=true;
+palette.setAttribute('aria-labelledby','command-title');
+palette.innerHTML=`<section aria-labelledby="command-title">
+ <h2 id="command-title">Buscar cursos, temas y acciones</h2>
+ <input id="command-input" type="search" role="combobox" aria-label="Buscar en Allen" aria-expanded="true" aria-controls="command-results" autocomplete="off">
+ <div id="command-results" role="listbox" aria-label="Destinos"></div>
+ <button type="button" id="command-close">Cerrar</button></section>`;
+document.body.append(palette);
+const commandInput=$('#command-input'), results=$('#command-results');
+let commandReturnFocus, selected=0, commandItems=[];
+function filterCommands(){
+ const query=commandInput.value.trim().toLocaleLowerCase('es');
+ const pages=Array.from(document.querySelectorAll('#who-menu [data-page],#nav [data-page]'))
+  .filter(b=>!b.hidden).map(b=>b.dataset.page);
+ commandItems=[...new Set(pages)].filter(page=>page.toLocaleLowerCase('es').includes(query));
+ selected=0;
+ drawCommands();
+}
+function drawCommands(){
+ results.innerHTML=commandItems.map((page,i)=>`<div id="destination-${i}" role="option" data-index="${i}" aria-selected="${i===selected}">${esc(page)}</div>`).join('')||'<p role="status">Sin coincidencias</p>';
+ if(commandItems.length){
+  commandInput.setAttribute('aria-activedescendant','destination-'+selected);
+  results.children[selected].scrollIntoView({block:'nearest'});
+ }else commandInput.removeAttribute('aria-activedescendant');
+}
+function chooseCommand(index){
+ const page=commandItems[index];
+ if(page){palette.close();go(page);}
+}
+function showCommands(){
+ if(!profile()||document.body.classList.contains('license-locked')||palette.open)return;
+ commandReturnFocus=document.activeElement;
+ palette.hidden=false;
+ palette.showModal();
+ commandInput.value='';
+ filterCommands();
+ commandInput.focus();
+}
+palette.onclose=()=>{palette.hidden=true;commandReturnFocus?.focus();};
+$('#command-close').onclick=()=>palette.close();
+commandInput.oninput=filterCommands;
+results.onclick=e=>{const item=e.target.closest('[data-index]');if(item)chooseCommand(Number(item.dataset.index));};
+palette.onkeydown=e=>{
+ if(e.key==='Escape'){e.preventDefault();palette.close();palette.hidden=true;return;}
+ if(e.key==='Tab'){
+  e.preventDefault();
+  (document.activeElement===commandInput?$('#command-close'):commandInput).focus();
+ }else if(e.target===commandInput){
+  if(e.key==='Enter'){e.preventDefault();chooseCommand(selected);}
+  if(['ArrowDown','ArrowUp'].includes(e.key)&&commandItems.length){
+   e.preventDefault();
+   selected=(selected+(e.key==='ArrowDown'?1:-1)+commandItems.length)%commandItems.length;
+   drawCommands();
+  }
+ }
+};
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&profile()){
+  e.preventDefault();showCommands();
+ }
+});
+
 function go(page){if(state.page===page){navigationFocusPending=true;render();return;}location.hash=encodeURIComponent(page);}
 addEventListener('hashchange',()=>{chat.controller?.abort();state.page=decodeURIComponent(location.hash.slice(1))||'Inicio';navigationFocusPending=true;guarded(()=>render());});
 
@@ -245,8 +310,10 @@ async function homeSimple(){
  const name=profile().name||'';
  let goal='';
  try{goal=localStorage.getItem('allen-goal-'+state.profile)||'';}catch{}
- return INICIO_HTML.replace('<span id="nom">abdiel</span>',`<span id="nom">${esc(name)}</span>`)
-  .replace('<input id="meta"','<input id="meta" value="'+esc(goal)+'"');
+ const progress=await api('/progress?profile_id='+state.profile);
+ return INICIO_HTML.replace('<div class="ip">','<div class="ip home-dashboard">')
+  .replace('class="go2"', 'class="go2 home-hero-actions"').replace('<span id="nom">abdiel</span>',`<span id="nom">${esc(name)}</span>`)
+  .replace('<input id="meta"','<input id="meta" value="'+esc(goal)+'"') + '<div class="home-dashboard">'+homeV2Extras({progress,memory:profile().memory})+'</div>';
 }
 
 function bindHomeSimple(){
@@ -440,10 +507,20 @@ async function progresoPage(){
  numbers[0].textContent=String(minutes);
  numbers[1].textContent=String(streak);
  numbers[2].textContent=String(xp);
+ const model=await api('/continuity?profile_id='+state.profile);
+ const evidence=model.mastery||[];
+ const mastered=evidence.filter(row=>row.mastery_score>=80).length;
+ box.insertAdjacentHTML('beforeend',`<section class="panel learning-evidence">
+  <h2>PANORAMA DE APRENDIZAJE</h2>
+  ${evidence.length?`<span class="v4-mastery-donut" data-mastery-strong="${mastered}" data-mastery-total="${evidence.length}">${mastered}/${evidence.length}</span>`:''}
+  <p>En los ${evidence.length} temas mostrados · Temas dominados: ${mastered} · Por reforzar: ${evidence.length-mastered}</p>
+  ${masteryPanel(model)}${reviewPanel(model)}
+  <h2>ACTIVIDAD RECIENTE</h2>
+  ${continuityPanel(model)}${recommendationPanel(model)}
+ </section>`);
  return box.innerHTML;
 }
 function bindProgress(){
- content.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
  content.querySelectorAll('.pg-cta[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();go(decodeURIComponent(a.getAttribute('href').slice(1)));});
 }
 
@@ -526,6 +603,8 @@ async function bootstrap(){
  state.profiles=data.profiles||[];
  state.settings=data.settings||{};
  state.catalog=data.catalog||{};
+ const teacherLink=document.querySelector('#who-menu [data-page="Teacher Studio"]');
+ if(teacherLink)teacherLink.hidden=data.cloud_role==='student';
  if(state.license?.required&&!state.license?.active){licenseGate(state.license);return false;}
  if(data.teacher_security?.required&&data.teacher_security.configured===false){teacherSetupGate();return false;}
  document.body.classList.remove('license-locked');

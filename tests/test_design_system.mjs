@@ -53,18 +53,22 @@ test('dark themes cover learning, feedback, game and error surfaces', () => {
   }
 });
 
-test('only the functional desktop application remains', () => {
+test('cloud and desktop share one frontend without the retired mobile bundle', () => {
   for (const path of [
-    'android', 'public', 'vercel.json', '.vercelignore', 'backend/mobile_tutor.py',
+    'android', 'public', '.vercelignore', 'backend/mobile_tutor.py',
     'scripts/export_mobile_catalogue.mjs', '.github/workflows/android-apk.yml',
     '.agents/skills/apk-build', '.agents/skills/apk-review',
   ]) {
     assert.equal(exists(path), false, `${path} should not exist`);
   }
+  const deployment = JSON.parse(read('vercel.json'));
+  assert.ok(deployment.rewrites.some(r => r.source === '/(.*)' && r.destination.startsWith('/api/index?')));
+  assert.ok(exists('api/index.py'));
+  assert.match(read('frontend/index.html'), /name="viewport" content="width=device-width/);
   const backend = read('backend/app.py');
   assert.doesNotMatch(backend, /\/mobile|mobile_tutor|public'\s*\/\s*'mobile|RedirectResponse\('\/mobile\//);
   for (const page of ['frontend/index.html', 'frontend/fair.html']) {
-    assert.doesNotMatch(read(page), /viewport|mobile|android/i);
+    assert.doesNotMatch(read(page), /mobile|android/i);
   }
 });
 
