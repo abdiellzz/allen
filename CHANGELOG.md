@@ -4,6 +4,14 @@ Todos los cambios relevantes de ALLEN se documentan aquí.
 
 ## [Unreleased]
 
+### Limpieza de distribución (2026-12-19)
+
+- Se retiran los instaladores, el empaquetado Portable, el eliminador y los dos
+  procesos de compilación para Windows. El código se conserva en el historial.
+- El arranque desde fuentes comprueba la identidad del servidor y usa un token de un solo uso.
+- El entorno cloud utiliza un directorio temporal privado generado por el sistema.
+
+
 ### Persistencia por cuenta y aprendizaje adaptativo (2026-12-19)
 
 - Se separaron las rutas de estudio y las reglas de autorización cloud.

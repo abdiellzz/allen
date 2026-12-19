@@ -12,6 +12,8 @@ import logging
 from contextlib import closing
 import os
 import sqlite3
+import tempfile
+from functools import lru_cache
 import time
 import uuid
 from contextvars import ContextVar
@@ -21,6 +23,12 @@ import httpx
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ACTIVE_DB_PATH: ContextVar[Path | None] = ContextVar('allen_active_db_path', default=None)
+
+
+@lru_cache(maxsize=1)
+def _workspace_root() -> tempfile.TemporaryDirectory:
+    """Private, process-scoped root for account files and temporary snapshots."""
+    return tempfile.TemporaryDirectory(prefix='allen-cloud-')
 
 
 def enabled() -> bool:
@@ -150,7 +158,7 @@ class AccountDatabase:
 
     @classmethod
     async def open(cls, user_id: str, access_token: str, client: httpx.AsyncClient) -> 'AccountDatabase':
-        directory = Path('/tmp/allen-cloud-accounts') / str(uuid.UUID(user_id))
+        directory = Path(_workspace_root().name) / str(uuid.UUID(user_id))
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         path = directory / f'{uuid.uuid4()}.sqlite3'
         account = cls(user_id, access_token, path, client)

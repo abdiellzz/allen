@@ -36,10 +36,9 @@ La mascota "Allen" tiene más de 30 ilustraciones SVG en `frontend/assets/`.
   `127.0.0.1:8787`.
 - **Frontend:** HTML/CSS/JS sin framework ni build de Node. FastAPI sirve los módulos ES directamente.
 - **Dependencias:** fastapi, uvicorn, httpx, qrcode, pypdf, cryptography (`requirements.txt`).
-  Desarrollo: pytest, playwright, ruff, bandit, pip-audit (`requirements-dev.txt`); build:
-  pyinstaller (`requirements-build.txt`).
+  Desarrollo: pytest, playwright, ruff, bandit, pip-audit (`requirements-dev.txt`).
 - **CI (GitHub Actions):** pip-audit, compileall, Ruff, Bandit SAST, pytest con Playwright real y
-  `node --test`. Build Windows y License Manager en workflows aparte.
+  `node --test`.
 
 ## Estructura
 
@@ -48,7 +47,6 @@ La mascota "Allen" tiene más de 30 ilustraciones SVG en `frontend/assets/`.
 | `server.py` | Arranque local → `backend/app.py` (`create_app`) en `127.0.0.1:8787` |
 | `backend/` | API y lógica: `database`, `migrations`, `backup`, `backup_crypto`, `recovery`, `licensing`, `security`, `course_builder`, `course_quality`, `course_versioning`, `curriculum_graph`, `question_bank`, `learning_engine`, `learning_intelligence`, `study_planner`, `tutoring`, `ai`, `local_model`, `fair`, `library`, `time_utils`, `version` |
 | `frontend/` | `index.html`, `fair.html`, `app.js` (SPA, navegación por `data-page`), `components/*.js`, `styles/app.css` y `styles/v2.css` (capas v2/v3/v4), `assets/` (mascota y SVG) |
-| `distribution/` | PyInstaller, instalador Inno Setup, Portable y eliminador para Windows |
 | `tools/` | License Manager (clave privada fuera del repo) |
 | `data/library/` | Biblioteca incluida |
 | `config/` | Configuración pública (clave pública de licencias) |
@@ -84,13 +82,12 @@ Pruebas y verificaciones (las mismas que CI):
 ```bash
 python -m pytest -q
 node --test tests/*.mjs
-python -m compileall -q backend tools distribution
-python -m ruff check backend tools distribution tests --select E9,F63,F7,F82
-python -m bandit -r backend tools distribution -ll -q
+python -m compileall -q backend tools api server.py
+python -m ruff check backend tools api server.py tests --select E9,F63,F7,F82
+python -m bandit -r backend tools api server.py -ll -q
 python -m pip_audit -r requirements.txt
 ```
 
-Build Windows (con Inno Setup): `.\distribution\build_windows.ps1`.
 
 ## Historial de auditorías y seguridad
 

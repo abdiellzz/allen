@@ -5,7 +5,6 @@
 - Python 3.13 recomendado;
 - Node.js 22 para pruebas frontend;
 - Git;
-- Windows si vas a construir instalador/Portable localmente.
 
 ## Preparación
 
@@ -58,19 +57,6 @@ node --test tests/*.mjs
 
 Antes de fusionar cambios, ambas suites deben estar verdes.
 
-## Build Windows
-
-En Windows con Inno Setup instalado:
-
-```powershell
-.\distribution\build_windows.ps1
-```
-
-Genera:
-
-- `ALLEN-<version>-Portable-Windows-x64.zip`;
-- `ALLEN-<version>-Setup-Windows-x64.exe`.
-
 ## Versionado
 
 La versión se define en:
@@ -104,7 +90,6 @@ No commits de:
 - `backend/`: API, SQLite, lógica educativa y licencia;
 - `frontend/`: aplicación web local;
 - `data/library/`: contenido incluido;
-- `distribution/`: empaquetado Windows;
 - `tools/`: utilidades administrativas;
 - `tests/`: pruebas Python/E2E/JavaScript;
 - `docs/`: documentación oficial.

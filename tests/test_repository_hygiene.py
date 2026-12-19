@@ -65,7 +65,7 @@ def test_only_the_functional_desktop_application_remains():
 
 
 def test_source_tree_contains_no_private_key_material():
-    roots=[ROOT/"backend",ROOT/"tools",ROOT/"distribution",ROOT/"config"]
+    roots=[ROOT/"backend",ROOT/"tools",ROOT/"api",ROOT/"config"]
     forbidden=(
         "-----BEGIN PRIVATE KEY-----",
         "-----BEGIN ENCRYPTED PRIVATE KEY-----",

@@ -18,24 +18,14 @@ En el escritorio se puede trabajar sin cuenta. La versión en la nube requiere i
 | `backend/` | FastAPI, SQLite, cursos, aprendizaje, seguridad y licencias |
 | `frontend/` | Interfaz compartida de ALLEN |
 | `data/library/` | Biblioteca incluida |
-| `distribution/` | Build Windows, instalador, Portable y eliminador |
 | `tools/` | Herramientas administrativas como License Manager |
 | `tests/` | Pruebas Python, E2E y JavaScript |
 | `docs/` | Documentación oficial |
 
-## Instalar ALLEN
+## Acceso a ALLEN
 
-La forma recomendada para usuarios es el instalador Windows generado por GitHub Actions:
-
-`ALLEN-1.2.4-Setup-Windows-x64.exe`
-
-También existe un Portable:
-
-`ALLEN-1.2.4-Portable-Windows-x64.zip`
-
-**Ninguno requiere Python instalado.**
-
-Consulta [Instalación y primera ejecución](docs/INSTALLATION.md).
+Usa la aplicación web de tu institución. Para desarrollo desde el código fuente,
+consulta la [guía de inicio](docs/INSTALLATION.md).
 
 ## Licencia offline
 
@@ -159,7 +149,6 @@ Documentos clave:
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Desarrollo](docs/DEVELOPMENT.md)
 - [Licencias](docs/LICENSING.md)
-- [Distribución Windows](docs/WINDOWS_DISTRIBUTION.md)
 - [Operación y recuperación](docs/OPERATIONS.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Teacher Studio](docs/TEACHER_STUDIO.md)
@@ -170,10 +159,4 @@ Documentos clave:
 
 ## Estado de plataforma
 
-Objetivo principal: **Windows 10/11 x64**.
-
-El código fuente puede ejecutarse en Linux para desarrollo, pero la distribución comercial validada se construye para Windows.
-
----
-
-ALLEN · aprendizaje guiado en el escritorio y en la nube.
+La interfaz web se sirve mediante FastAPI desde el código fuente o desde Vercel.

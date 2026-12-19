@@ -79,19 +79,8 @@ ALLEN + clave pública
 
 La clave privada nunca pertenece al producto distribuido.
 
-## Única superficie: aplicación local
+## Aplicación web
 
-`backend/` + `frontend/` forman la herramienta funcional. FastAPI sirve la interfaz en
-`127.0.0.1:8787`; no existe una landing, un sitio público ni un despliegue estático separado.
-
-## Distribución
-
-`distribution/allen.spec` empaqueta:
-
-- frontend;
-- biblioteca incluida;
-- configuración pública;
-- VERSION;
-- runtime Python.
-
-El paquete resultante no necesita Python instalado en el PC del cliente.
+En Vercel, `api/index.py` activa el modo cloud. Las cuentas autenticadas usan
+almacenamiento privado cifrado y una copia temporal por solicitud. El servidor
+de desarrollo usa loopback y una base local. Consulta el [README](../README.md).

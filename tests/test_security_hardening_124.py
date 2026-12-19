@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.course_builder import validate_course_structure
-from distribution import allen_launcher
+import server as allen_launcher
 
 
 class FakeResponse:

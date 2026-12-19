@@ -11,7 +11,6 @@ Este directorio es la fuente oficial de documentación del proyecto.
 ## Administración
 
 - [Licenciamiento offline](LICENSING.md)
-- [Distribución para Windows](WINDOWS_DISTRIBUTION.md)
 - [Operación, backups y recuperación](OPERATIONS.md)
 - [Cuenta y copia cifrada en la nube](CLOUD_SYNC.md)
 - [Modo Feria](FAIR_MODE.md)
