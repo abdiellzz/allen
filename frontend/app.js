@@ -103,7 +103,7 @@ function cloudLoginGate(){
      <span aria-hidden="true"></span>
      <p id="cloud-login-bubble-text">Tu guía para aprender, practicar y avanzar. ¿Entramos juntos?</p>
     </div>
-    <img src="/static/assets/cloud-login/allen.png" alt="Allen, el mono naranja con mochila, saludando">
+    <img src="/static/assets/cloud-login/allen.webp" alt="Allen, el mono naranja con mochila, saludando" width="720" height="661" loading="eager" fetchpriority="high" decoding="async">
    </div>
   </div>
  </section>`;
