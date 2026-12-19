@@ -1,7 +1,8 @@
-import sqlite3
 import os
+import sqlite3
+import time
 from contextlib import contextmanager
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .migrations import apply_migrations, LATEST_SCHEMA_VERSION
@@ -12,6 +13,7 @@ SCHEMA = '''
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, age INTEGER, level TEXT, avatar TEXT);
 CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS teacher_security(id INTEGER PRIMARY KEY CHECK(id=1), salt TEXT NOT NULL, pin_hash TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS teacher_auth_session(id INTEGER PRIMARY KEY CHECK(id=1), token_hash TEXT NOT NULL, expires_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS conversations(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, title TEXT, messages TEXT NOT NULL, updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS progress(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, kind TEXT, subject TEXT, xp INTEGER, day TEXT, reference TEXT, UNIQUE(user_id,kind,reference));
 CREATE TABLE IF NOT EXISTS quiz_results(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, config TEXT, questions TEXT, result TEXT, created TEXT, checked TEXT NOT NULL DEFAULT '{}');
@@ -54,6 +56,10 @@ CREATE INDEX IF NOT EXISTS idx_learning_events_user_created ON learning_events(u
 CREATE INDEX IF NOT EXISTS idx_adventure_user_status ON adventure_sessions(user_id,status,updated_at);
 CREATE INDEX IF NOT EXISTS idx_study_sessions_user_status ON study_sessions(user_id,status,last_activity_at);
 CREATE INDEX IF NOT EXISTS idx_flashcards_user_due ON flashcards(user_id,due);
+CREATE INDEX IF NOT EXISTS idx_learning_sessions_user_created ON learning_sessions(user_id,created);
+CREATE INDEX IF NOT EXISTS idx_quiz_results_user ON quiz_results(user_id,id);
+CREATE INDEX IF NOT EXISTS idx_saved_answers_user ON saved_answers(user_id,id);
+CREATE INDEX IF NOT EXISTS idx_conversations_user_updated ON conversations(user_id,updated);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_study_session_unique_day ON study_sessions(user_id,plan_id,day);
 '''
 
@@ -62,7 +68,16 @@ def now():
 
 class Database:
     def __init__(self, path):
-        self.path = Path(path)
+        self._default_path = Path(path)
+        self._default_path.parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    @property
+    def path(self):
+        from .cloud_runtime import ACTIVE_DB_PATH
+        return ACTIVE_DB_PATH.get() or self._default_path
+
+    def _initialize(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         previous_version=0
         if self.path.exists() and self.path.stat().st_size:
@@ -111,11 +126,13 @@ class Database:
     def connect(self):
         db = sqlite3.connect(self.path, timeout=10)
         db.row_factory = sqlite3.Row
-        db.execute('PRAGMA foreign_keys=ON')
-        db.execute('PRAGMA secure_delete=ON')
-        db.execute('PRAGMA journal_mode=WAL')
-        db.execute('PRAGMA synchronous=NORMAL')
         try:
+            # PRAGMAs de conexión: se aplican una vez al abrirla, no dentro de
+            # la transacción que el contexto `with db` abre por su cuenta.
+            db.execute('PRAGMA foreign_keys=ON')
+            db.execute('PRAGMA secure_delete=ON')
+            db.execute('PRAGMA journal_mode=WAL')
+            db.execute('PRAGMA synchronous=NORMAL')
             with db:
                 yield db
         finally:
@@ -146,8 +163,9 @@ class Database:
             return [dict(r) for r in db.execute(sql, args).fetchall()]
 
     def one(self, sql, args=()):
-        rows = self.all(sql, args)
-        return rows[0] if rows else None
+        with self.connect() as db:
+            row = db.execute(sql, args).fetchone()
+            return dict(row) if row else None
 
     def execute(self, sql, args=()):
         with self.connect() as db:
@@ -167,6 +185,12 @@ class Database:
         return Settings()
 
     def prune(self):
+        # Se invoca desde varias rutas de lectura; repetirlo en cada request
+        # era trabajo inútil (leer settings + 2 DELETE). Una vez cada 5 min basta.
+        now_ts = time.monotonic()
+        if now_ts - getattr(self, '_last_prune', 0.0) < 300:
+            return
+        self._last_prune = now_ts
         settings = self.settings()
         cutoff = (datetime.now(timezone.utc) - timedelta(days=settings.retention_days)).isoformat()
         self.execute('DELETE FROM conversations WHERE updated < ? OR ?=0', (cutoff, int(settings.save_history)))
@@ -188,7 +212,9 @@ class Database:
             day -= timedelta(days=1)
         xp = sum(e['xp'] for e in events)
         sessions = self.all('SELECT subject,SUM(seconds) seconds FROM learning_sessions WHERE user_id=? GROUP BY subject', (user,))
-        session_rows = self.all("SELECT created,seconds FROM learning_sessions WHERE user_id=?", (user,))
+        today=local_day()
+        since=(today-timedelta(days=7)).isoformat()
+        session_rows = self.all("SELECT created,seconds FROM learning_sessions WHERE user_id=? AND created >= ?", (user, since))
         daily={}
         for row in session_rows:
             try:
@@ -197,7 +223,6 @@ class Database:
                 key=str(row['created'])[:10]
             daily[key]=daily.get(key,0)+(row['seconds'] or 0)
         week = []
-        today=local_day()
         for offset in range(6,-1,-1):
             current = today - timedelta(days=offset)
             week.append(dict(day=current.isoformat(), seconds=daily.get(current.isoformat(),0)))

@@ -41,7 +41,7 @@ INTERNAL_PATTERNS = (
     (r"\b\w+\.(py|js|mjs|ps1)\b", "nombre de archivo de código"),
     (r"\b[0-9a-f]{7,40}\b", "hash de commit"),
     (r"/api/[\w/{}-]+", "endpoint interno"),
-    (r"\b(fix|feat|design|security|android|chore)/[\w.-]+", "nombre de rama"),
+    (r"\b(fix|feat|design|security|chore)/[\w.-]+", "nombre de rama"),
     (r"\btest_\w+", "nombre de prueba"),
     (r"\b\w+\(\)", "nombre de función"),
 )

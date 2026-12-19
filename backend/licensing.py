@@ -285,7 +285,6 @@ class LicenseManager:
         today = today or date.today()
         payload, signature = self._decode(raw)
         start, end = self._dates(payload)
-        current_machine = machine_id()
         if payload["machine_id"] not in machine_id_candidates():
             raise LicenseError("Esta licencia fue emitida para otro equipo.")
         if today < start:

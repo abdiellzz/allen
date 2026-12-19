@@ -106,7 +106,6 @@ No commits de:
 - `data/library/`: contenido incluido;
 - `distribution/`: empaquetado Windows;
 - `tools/`: utilidades administrativas;
-- `public/`: landing estática de Vercel, separada de la app;
 - `tests/`: pruebas Python/E2E/JavaScript;
 - `docs/`: documentación oficial.
 

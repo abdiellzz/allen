@@ -2,7 +2,7 @@
 
 ## Abrir y preparar el stand
 
-Ejecuta `ALLEN.exe` y abre http://127.0.0.1:8787/fair. También funciona `/?mode=fair` y el enlace de Configuración. La primera instalación/actualización de dependencias necesita Internet; las actividades y el generador QR funcionan localmente después de instalarlo.
+Ejecuta `ALLEN.exe` y abre http://127.0.0.1:8787/fair. La primera instalación/actualización de dependencias necesita Internet; las actividades y el generador QR funcionan localmente después de instalarlo.
 
 En **Presentador → Probar sistema** comprueba backend, base, modelo, reconocimiento y voces. Este panel distingue una API disponible de una captura de micrófono o reproducción realmente probada. Los botones **Probar micrófono** y **Probar voz local** permiten comprobar el hardware. **Bloquear Modo Feria** oculta la salida y redirige la aplicación habitual hacia la feria en este navegador. Desbloquear requiere confirmación deliberada; no es una barrera de seguridad frente a quien controle el navegador o el sistema operativo.
 
@@ -45,4 +45,4 @@ Resultado: 7 pruebas Python y 5 JavaScript aprobadas. En navegador, con una base
 - Reconocimiento real, pronunciación y calidad audible deben comprobarse en el equipo del stand con sus permisos y voces locales. El fallback a texto sí está probado.
 - La respuesta del modelo real fue recibida, pero su calidad educativa necesita revisión: el modelo pequeño puede dar analogías imprecisas o repetir preguntas. Las microlecciones preparadas ofrecen una demostración estable.
 - La selección de dificultad se aplica al reto mezclado; una categoría individual recorre sus tres preguntas progresivas. El banco inicial es pequeño y conviene ampliarlo antes de eventos largos.
-- No hay APK ni servidor cloud en este cambio. No se altera la red ni se apaga el Wi-Fi automáticamente.
+- No hay servidor cloud en este cambio. No se altera la red ni se apaga el Wi-Fi automáticamente.

@@ -7,11 +7,10 @@ import sys
 
 PROFILES = {
     "design": (
-        "android/web/",
-        "android/app/src/main/res/",
+        "frontend/",
+        "backend/",
         ".agents/",
         "AGENTS.md",
-        "android/AGENTS.md",
     ),
 }
 

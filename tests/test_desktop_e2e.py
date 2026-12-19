@@ -52,7 +52,7 @@ def test_desktop_guided_learning_smoke_and_viewports():
                 page.get_by_role("heading",name="¿Qué quieres descubrir hoy?").wait_for()
                 assert page.locator(".brand-mascot").count()==1
 
-                for width,height in ((1366,768),(1440,900),(1920,1080),(900,800),(640,900),(390,844)):
+                for width,height in ((1280,720),(1366,768),(1440,900),(1920,1080)):
                     page.set_viewport_size({"width":width,"height":height})
                     page.wait_for_timeout(100)
                     overflow=page.evaluate("document.documentElement.scrollWidth-window.innerWidth")

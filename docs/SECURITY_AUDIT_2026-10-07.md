@@ -3,6 +3,8 @@
 **Fecha:** 7 de octubre de 2026  
 **Alcance:** aplicación local, licenciamiento, Teacher Studio, backups, landing y CI/CD.
 
+> **Nota histórica:** este documento describe ALLEN 1.2.x. La landing, el despliegue en Vercel y las aplicaciones para celular/Android mencionadas aquí fueron retirados; ya no forman parte del producto.
+
 ## Threat model
 
 ALLEN está diseñado como aplicación local de escritorio. Se consideran amenazas relevantes:

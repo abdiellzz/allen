@@ -1,0 +1,208 @@
+/* ALLEN desktop interface
+   Research-informed: Fluent focus and inclusion, Material color roles,
+   Polaris task-based IA, Atlassian spacing/tokens and Carbon empty states.
+   See docs/UI_REDESIGN_RESEARCH.md for sources and decisions. */
+:root{
+  --rd-canvas:var(--allen-canvas);
+  --rd-surface:var(--allen-surface);
+  --rd-surface-soft:var(--allen-surface-subtle);
+  --rd-ink:var(--allen-ink);
+  --rd-muted:var(--allen-muted);
+  --rd-line:var(--allen-border);
+  --rd-line-strong:var(--allen-border-strong);
+  --rd-nav:var(--allen-nav);
+  --rd-nav-deep:var(--allen-nav-deep);
+  --rd-nav-ink:var(--allen-nav-ink);
+  --rd-nav-muted:var(--allen-nav-muted);
+  --rd-brand:var(--allen-accent);
+  --rd-brand-dark:var(--allen-accent-hover);
+  --rd-green:var(--allen-brand);
+  --rd-green-soft:var(--allen-brand-soft);
+  --rd-gold:#d8a14a;
+  --rd-danger:var(--allen-danger);
+  --rd-radius:var(--allen-radius-md);
+  --rd-radius-lg:var(--allen-radius-lg);
+  --rd-shadow:var(--allen-shadow-1);
+  --rd-font:var(--allen-font-sans);
+}
+html{background:var(--rd-canvas)}
+body{font-family:var(--rd-font);color:var(--rd-ink);background:var(--rd-canvas)}
+button,input,select,textarea{font-family:inherit}
+button{border-radius:11px;font-weight:700}
+button.primary{background:var(--rd-green);border-color:var(--rd-green);color:#fff;box-shadow:none}
+button.primary:hover{background:#194b3e;border-color:#194b3e;color:#fff}
+button.quiet{color:var(--rd-muted)}
+button:hover{transform:none}
+button:active{transform:translateY(1px)}
+a{color:var(--rd-green)}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #d27b47;outline-offset:3px}
+/* Shell: navigation supports the task instead of competing with it. */
+.layout{grid-template-columns:248px minmax(0,1fr)}
+.brand{gap:11px;color:#fff;letter-spacing:.08em;font-size:24px;font-weight:850}
+.brand small{color:var(--rd-nav-muted);font-size:11px;letter-spacing:0;font-weight:500}
+.nav-btn{min-height:44px;margin:2px 0;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:var(--rd-nav-muted);font-size:14px;font-weight:600;gap:12px}
+.nav-btn:hover{background:rgba(255,255,255,.07);border-color:transparent;color:#fff;transform:none}
+.nav-btn.active{background:#2b5a4d;color:#fff;font-weight:750}
+.nav-btn.active::before{left:-14px;top:10px;bottom:10px;width:3px;background:#f2a16e;border-radius:0 4px 4px 0}
+.workspace-mode{margin:20px 2px 16px;padding:4px;background:var(--rd-nav-deep);border:1px solid rgba(255,255,255,.08);border-radius:12px}
+.workspace-mode button{min-height:35px;padding:7px 8px;border:0;background:transparent;color:var(--rd-nav-muted);font-size:12px;border-radius:9px}
+.workspace-mode button.active{background:#315b4f;color:#fff;box-shadow:none}
+.workspace{background:var(--rd-canvas)}
+#breadcrumb{color:var(--rd-muted);font-size:13px;font-weight:600}
+.network{color:var(--rd-green);font-size:12px;font-weight:650}
+.profile-picker select{min-height:40px;background:#fff;border:1px solid var(--rd-line);border-radius:10px;font-size:13px}
+main{max-width:1420px;padding:30px 38px 36px}
+footer{color:var(--rd-muted);border-top:1px solid var(--rd-line);margin:0 38px;padding:18px 0 24px}
+/* Typography and common surfaces. */
+h1{font-size:clamp(30px,3.2vw,44px);line-height:1.12;letter-spacing:-.035em;font-weight:800}
+h2{font-size:22px;line-height:1.25;letter-spacing:-.02em}
+h3{font-size:17px}
+p{line-height:1.6}
+.muted{color:var(--rd-muted)}
+.eyebrow{color:var(--rd-green);font-size:10px;letter-spacing:.13em;font-weight:800}
+.panel,.module-card,.teacher-course-card,.student-course-card,.library-card{border:1px solid var(--rd-line);border-radius:var(--rd-radius);background:var(--rd-surface);box-shadow:none}
+.panel{padding:24px;margin-bottom:18px}
+.module-card{min-height:205px;padding:22px;border-radius:var(--rd-radius)}
+.module-card:hover{transform:translateY(-2px);border-color:#b7cabe;box-shadow:0 12px 28px rgba(23,60,50,.07)}
+.module-icon{width:48px;height:48px;border-radius:13px;margin-bottom:16px;background:#edf3ee;color:var(--rd-green)}
+.module-card:nth-child(3n+2) .module-icon{background:#f4efe4;color:#936423}
+.module-card:nth-child(3n) .module-icon{background:#f0edf5;color:#6d567f}
+.module-card b{font-size:18px}
+.module-card p{font-size:14px;margin:7px 0 16px}
+.card-action{color:var(--rd-green);font-size:13px;font-weight:750}
+.page-heading{align-items:flex-end;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--rd-line)}
+.page-heading h1{font-size:34px;margin:5px 0 7px}
+/* El foco programático del título ordena la lectura, pero no debe dibujar un anillo. */
+.page-heading h1:focus{outline:none}
+.page-heading p{margin:0;max-width:720px}
+.pill{border-radius:999px;background:#edf3ee;border-color:#d6e4da;color:var(--rd-green);font-size:10px}
+.pill.green{background:#e5f0ea}
+.explore{margin-top:18px;padding:0 18px;border:1px solid var(--rd-line);border-radius:14px;background:var(--rd-surface)}
+.explore summary{padding:16px 0;font-size:15px}
+/* Focused learning and conversational surfaces. */
+.chat-layout{gap:16px}
+.chat-panel{border-radius:var(--rd-radius-lg);background:#fff}
+.chat-header{padding:14px 20px}
+.messages{padding:22px;gap:14px}
+.message{font-size:15px;line-height:1.65}
+.message.assistant .answer-content{background:var(--rd-surface-soft);border:1px solid var(--rd-line);border-radius:14px;padding:16px 18px}
+.message.user{background:#e8f0eb;border-radius:14px 14px 4px 14px}
+.composer{bottom:12px;padding:12px;border:1px solid var(--rd-line);border-radius:14px;background:rgba(255,255,255,.96);box-shadow:0 10px 30px rgba(22,44,36,.09)}
+.composer textarea{min-height:82px;border-radius:11px;background:#fff}
+.v2-chat-context span{border-radius:11px;background:#fff}
+.v2-chat-actions button{background:#fff;border-color:var(--rd-line)}
+.quiz-step{max-width:880px}
+.answer-option{border-radius:13px;border-color:var(--rd-line);background:#fff}
+.answer-option:has(input:checked){background:#edf4ef;border-color:var(--rd-green)}
+.feedback{border-radius:12px}
+.flashcard{border-radius:18px;background:#fff;box-shadow:none}
+/* Mobile web shell in the desktop app. */
+
+/* Dark theme uses the same hierarchy, not inverted decoration. */
+html[data-theme="dark"]{
+ --rd-canvas:#111714;--rd-surface:#18201c;--rd-surface-soft:#1d2722;--rd-ink:#edf3ef;--rd-muted:#aab8b0;--rd-line:#303c35;--rd-line-strong:#435249;--rd-green:#8fc7ae;--rd-green-soft:#21382f;--rd-nav:#101c18;--rd-nav-deep:#0b1512;
+ color-scheme:dark;
+}
+html[data-theme="dark"] body,html[data-theme="dark"] .workspace{background:var(--rd-canvas)}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .module-card,html[data-theme="dark"] .teacher-course-card,html[data-theme="dark"] .student-course-card,html[data-theme="dark"] html[data-theme="dark"] .explore{background:var(--rd-surface);border-color:var(--rd-line)}
+html[data-theme="dark"] .message.user{background:#253a30}
+html[data-theme="dark"] .message.assistant .answer-content{background:var(--rd-surface-soft)}
+html[data-theme="dark"] .composer{background:rgba(24,32,28,.97)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#131b17;color:var(--rd-ink);border-color:var(--rd-line)}
+html[data-theme="dark"] .module-icon{background:#24372e}
+html[data-theme="dark"] .module-card:nth-child(3n+2) .module-icon{background:#383124}
+html[data-theme="dark"] .module-card:nth-child(3n) .module-icon{background:#302939}
+html[data-theme="dark"] .pill{background:#21382f;border-color:#355044;color:#a8d2bd}
+html[data-theme="dark"] .eyebrow{color:#91c5aa}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.module-card:hover,button:hover{transform:none!important}}
+html[data-theme="dark"] button.primary{color:#10251b}
+/* User-selected high contrast remains stronger than the visual theme. */
+html.contrast{
+ --rd-canvas:#fff;--rd-surface:#fff;--rd-surface-soft:#fff;--rd-ink:#000;--rd-muted:#292929;--rd-line:#767676;--rd-line-strong:#333;--rd-green:#07533e;--rd-green-soft:#e8f3ed;--rd-brand:#9c3f0b;--rd-nav:#000;--rd-nav-deep:#000;
+}
+html.contrast .nav-btn{color:#e6e6e6}
+html.contrast .nav-btn.active{background:#fff;color:#000}
+html.contrast .panel,html.contrast .module-card,html.contrast .teacher-course-card,html.contrast .student-course-card{border-color:#767676}
+html.contrast .eyebrow,html.contrast a{color:#07533e}
+/* Shared controls and secondary surfaces: settings, forms, dialogs and errors. */
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){
+ min-height:42px;padding:9px 11px;border:1px solid var(--rd-line-strong);border-radius:10px;
+ background:var(--rd-surface);color:var(--rd-ink);box-shadow:none;
+}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):hover{border-color:var(--rd-green)}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus{border-color:var(--rd-green);outline:3px solid var(--allen-ring);outline-offset:1px}
+:where(input[type=checkbox],input[type=radio]){width:19px;height:19px;accent-color:var(--rd-green)}
+:where(textarea){line-height:1.55;resize:vertical}
+:where(label,.field){color:var(--rd-ink)}
+:where(label small,.field small){color:var(--rd-muted)}
+:where(code,kbd){font-family:var(--allen-font-mono)}
+:where(table){width:100%;border-collapse:collapse;background:var(--rd-surface)}
+:where(th,td){padding:11px 12px;border-bottom:1px solid var(--rd-line);text-align:left}
+:where(th){color:var(--rd-muted);font-size:12px;letter-spacing:.03em}
+button.danger{color:var(--rd-danger);border-color:var(--rd-line-strong)}
+button.danger:hover{background:var(--allen-danger-soft);border-color:var(--rd-danger)}
+button.quiet:hover{background:var(--rd-surface-soft);color:var(--rd-ink)}
+.global-error{display:flex;align-items:flex-start;gap:22px;max-width:840px;margin:8vh auto;border-left:4px solid var(--rd-danger)}
+.global-error h1{font-size:30px;margin:6px 0 10px}
+.global-error .row{margin:18px 0}
+.global-error details{margin-top:14px;color:var(--rd-muted)}
+.model-notice{border:1px solid var(--rd-line);border-left:4px solid var(--rd-gold);border-radius:14px;background:var(--rd-surface)}
+#toast:not(:empty){background:var(--rd-nav);color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:var(--allen-shadow-2)}
+.license-card{border:1px solid var(--rd-line);border-radius:var(--allen-radius-lg);background:var(--rd-surface);box-shadow:var(--allen-shadow-2)}
+.license-machine{background:var(--rd-surface-soft);border-color:var(--rd-line)}
+.license-feedback{border-radius:11px}
+.stat-icon{background:var(--rd-green-soft);color:var(--rd-green)}
+.pill.ai-state{white-space:nowrap}
+.reading{max-width:880px}
+.reading h2{margin-top:26px}
+.reading h2:first-child{margin-top:0}
+.empty,.polished-empty{border-color:var(--rd-line-strong);background:var(--rd-surface)}
+html[data-theme="dark"] .global-error{border-left-color:#e6917e}
+html[data-theme="dark"] #toast:not(:empty){background:#21382f;color:#edf3ef}
+html[data-theme="dark"] button.danger{color:#f0a393;border-color:#7a453a;background:#1c2621}
+html[data-theme="dark"] button.danger:hover{background:#3c2721;color:#ffd9cf;border-color:#e6917e}
+@media(prefers-reduced-motion:reduce){.global-error{scroll-behavior:auto}}
+html[data-theme="dark"] :is(.answer-option:hover,.learning-actions button:hover,
+ .learning-actions .action-chip:hover,.learning-actions summary:hover){
+ background:var(--rd-surface-soft);border-color:var(--rd-line-strong);color:var(--rd-ink);
+}
+html[data-theme="dark"] :is(.quality-issues article.error,.version-topic-list .removed){
+ background:#3c2721;border-color:#75473b;color:#ffe7dc;
+}
+html[data-theme="dark"] .notice{border-color:#655037}
+html[data-theme="dark"] .answer-option{background:var(--rd-surface)}
+html[data-theme="dark"] .answer-option:has(input:checked){background:var(--rd-green-soft)}
+html[data-theme="dark"] #quiz-body .feedback{background:var(--rd-surface-soft);border-color:var(--rd-line);color:var(--rd-ink)}
+html[data-theme="dark"] #quiz-body .feedback.correct{background:#20372c;border-color:#3e6150;color:#e5f1e9}
+html[data-theme="dark"] .allen-step-rail>div{background:var(--rd-surface-soft)}
+html[data-theme="dark"] .allen-step-rail .current{background:#382e21}
+html[data-theme="dark"] .student-course-card>img{background:var(--rd-surface-soft)}
+html[data-theme="dark"] .teacher-studio-nav{background:rgba(24,32,28,.94)}
+html[data-theme="dark"] .teacher-studio-nav a:hover{background:#27352d}
+/* The user's explicit high-contrast choice wins over either theme. */
+html.contrast body,html.contrast .workspace{background:#fff;color:#000}
+html.contrast :is(.answer-option:has(input:checked),.quiz-feedback.correct,
+ .v2-feedback.correct,#quiz-body .feedback.correct){
+ background:#e8f3ed;border-color:#07533e;color:#000;
+}
+html.contrast :is(.quiz-feedback,.v2-feedback.retry){background:#fff4e5;border-color:#765313;color:#000}
+html.contrast input,html.contrast select,html.contrast textarea{background:#fff;color:#000;border-color:#333}
+html.contrast button:not(.primary):not(.nav-btn):not([data-workspace-mode]){background:#fff;color:#000;border-color:#333}
+html.contrast button.primary{background:#07533e;border-color:#07533e;color:#fff}
+/* Small status and progress surfaces used across courses and Teacher Studio. */
+html[data-theme="dark"] :is(.course-coverage span,.version-topic-list span,
+ .v2-mission-status,.learning-journey-track>span,
+ .learning-journey-track>span b,.allen-step-rail b){
+ background:var(--rd-surface-soft);border-color:var(--rd-line);color:var(--rd-ink);
+}
+/* Perfil: zona de peligro con botón de eliminar bien visible. */
+.v2-danger-zone{border-color:#e6b8ad;background:#fff6f3}
+.v2-danger-zone .eyebrow{color:#b0301f}
+.v2-danger-zone button.danger{
+  background:var(--rd-danger,#b0301f);color:#fff;border:1px solid #8f2416;
+  font-weight:800;padding:13px 20px;border-radius:12px;box-shadow:0 3px 0 #7d1f13;
+}
+.v2-danger-zone button.danger:hover{background:#c23a27;border-color:#8f2416;color:#fff}
+html[data-theme="dark"] .v2-danger-zone{background:#241713;border-color:#6d3a30}
+html[data-theme="dark"] .v2-danger-zone button.danger{background:#b0301f;color:#fff;border-color:#7d1f13}

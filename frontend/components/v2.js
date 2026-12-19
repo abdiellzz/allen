@@ -64,123 +64,6 @@ export const achievements=[
  {id:'quiz-perfect',name:'Quiz perfecto',icon:'08',test:(p,r)=>(r||[]).some(x=>x.result?.total>0&&x.result.score===x.result.total)}
 ];
 
-function missionKey(profileId){return 'allen-v2-missions-'+profileId;}
-export function missionState(profileId){
- try{return JSON.parse(localStorage.getItem(missionKey(profileId))||'{"completed":[],"points":0,"current":null}');}
- catch{return {completed:[],points:0,current:null};}
-}
-function saveMissionState(profileId,state){localStorage.setItem(missionKey(profileId),JSON.stringify(state));}
-
-function missionCard(m,state,index){
- const done=state.completed.includes(m.id),current=state.current===m.id||(!state.current&&!done&&index===0);
- return `<button class="v2-mission-card ${done?'done':current?'current':''}" data-mission="${esc(m.id)}">
-   <img src="${m.image}" alt="">
-   <span class="v2-mission-status">${done?'Completada':current?'Disponible':'Explorar'}</span>
-   <span class="eyebrow">${esc(m.subject)} · ${esc(m.difficulty)}</span>
-   <strong>${esc(m.title)}</strong>
-   <span>${esc(m.description)}</span>
-   <small>+${m.xp} puntos de misión</small>
-  </button>`;
-}
-
-export function adventurePage(profileId){
- const state=missionState(profileId);
- return `<div class="v2-page-heading">
-   <div><span class="eyebrow">APRENDE HACIENDO</span><h1>Aventura con Allen</h1><p>Misiones cortas que convierten una idea en decisiones, práctica y feedback.</p></div>
-   <div class="v2-score-card"><strong>${state.points}</strong><span>puntos de misión</span></div>
-  </div>
-  <section class="v2-adventure-hero">
-   <div><span class="eyebrow">TU MAPA</span><h2>Elige una misión y avanza a tu ritmo.</h2><p>No hay vidas, rankings ni presión. Si fallas, Allen explica y puedes volver a intentarlo.</p></div>
-   <img src="/static/assets/allen-adventure.svg" alt="Allen recorriendo un mapa de aprendizaje">
-  </section>
-  <div class="v2-mission-map" aria-label="Mapa de misiones">
-   ${missions.map((m,i)=>`<span class="${state.completed.includes(m.id)?'done':state.current===m.id?'current':''}"><b>${i+1}</b>${esc(m.subject)}</span>`).join('<i aria-hidden="true">→</i>')}
-  </div>
-  <section class="v2-mission-grid">${missions.map((m,i)=>missionCard(m,state,i)).join('')}</section>
-  <section id="adventure-stage" class="v2-adventure-stage" aria-live="polite"></section>`;
-}
-
-function renderMissionStage(mission,index=0,feedback=''){
- const step=mission.steps[index];
- if(!step)return '';
- return `<div class="v2-stage-card" data-mission-active="${esc(mission.id)}" data-step="${index}">
-   <div class="v2-stage-top"><div><span class="eyebrow">${esc(mission.subject)} · PASO ${index+1}/${mission.steps.length}</span><h2>${esc(step.title)}</h2></div><button data-mission-close aria-label="Cerrar misión">Cerrar</button></div>
-   <progress value="${index+1}" max="${mission.steps.length}" aria-label="Progreso de misión"></progress>
-   <p class="v2-stage-question">${esc(step.text)}</p>
-   <div class="v2-stage-options">${step.options.map((o,i)=>`<button data-mission-answer="${i}">${esc(o)}</button>`).join('')}</div>
-   <details><summary>Necesito una pista</summary><p>${esc(step.hint)}</p></details>
-   <div class="v2-stage-feedback">${feedback}</div>
-  </div>`;
-}
-
-export function bindAdventure(root,profileId,{onComplete=()=>{},announce=()=>{}}={}){
- const stage=root.querySelector('#adventure-stage');
- root.querySelectorAll('[data-mission]').forEach(button=>button.addEventListener('click',()=>{
-  const mission=missions.find(m=>m.id===button.dataset.mission);if(!mission)return;
-  const state=missionState(profileId);state.current=mission.id;saveMissionState(profileId,state);
-  stage.innerHTML=renderMissionStage(mission,0);
-  stage.scrollIntoView({behavior:'smooth',block:'start'});
- }));
- stage?.addEventListener('click',event=>{
-  const close=event.target.closest('[data-mission-close]');
-  if(close){stage.innerHTML='';return;}
-  const answer=event.target.closest('[data-mission-answer]');
-  if(!answer)return;
-  const card=stage.querySelector('[data-mission-active]');
-  const mission=missions.find(m=>m.id===card?.dataset.missionActive);if(!mission)return;
-  const index=Number(card.dataset.step),step=mission.steps[index],choice=Number(answer.dataset.missionAnswer);
-  if(choice!==step.correct){
-   stage.querySelector('.v2-stage-feedback').innerHTML=`<div class="v2-feedback retry"><strong>Casi.</strong><p>${esc(step.explanation)}</p><p>Puedes intentarlo otra vez.</p></div>`;
-   announce('Respuesta incorrecta. Revisa la explicación e inténtalo otra vez.');return;
-  }
-  if(index<mission.steps.length-1){
-   stage.innerHTML=renderMissionStage(mission,index+1,`<div class="v2-feedback correct"><strong>Bien pensado.</strong><p>${esc(step.explanation)}</p></div>`);
-   announce('Respuesta correcta. Siguiente paso.');return;
-  }
-  const state=missionState(profileId);
-  if(!state.completed.includes(mission.id)){state.completed.push(mission.id);state.points+=mission.xp;}
-  const next=missions.find(m=>!state.completed.includes(m.id));state.current=next?.id||null;saveMissionState(profileId,state);
-  stage.innerHTML=`<div class="v2-mission-complete">
-    <img src="/static/assets/allen-achievement.svg" alt="Allen celebrando el logro">
-    <div><span class="eyebrow">MISIÓN COMPLETADA</span><h2>${esc(mission.title)}</h2><p>${esc(step.explanation)}</p><p><strong>+${mission.xp} puntos de misión</strong> · Logro: ${esc(mission.achievement)}</p><button data-mission-finish>Volver al mapa</button></div>
-   </div>`;
-  stage.querySelector('[data-mission-finish]').onclick=()=>onComplete();
-  announce('Misión completada.');
- });
-}
-
-export function homeV2Extras({progress={},memory={},recent=[]}={}){
- const strongest=(progress.subjects||[]).slice().sort((a,b)=>(b.seconds||0)-(a.seconds||0))[0];
- const recentTitle=recent?.[0]?.title||memory?.last_topic||'Tu próxima curiosidad';
- const suggestion=strongest?.subject?recommendFor(strongest.subject):'Prueba una misión corta y convierte una idea en práctica.';
- return `<section class="v2-home-strip">
-   <article><span>HOY</span><strong>${progress.minutes||0} min</strong><small>de estudio activo</small></article>
-   <article><span>PROGRESO</span><strong>${progress.xp||0} XP</strong><small>sin rankings ni comparaciones</small></article>
-   <article><span>CONTINÚA</span><strong>${esc(recentTitle)}</strong><small>retoma desde donde estabas</small></article>
-  </section>
-  <section class="v2-home-grid">
-   <article class="v2-home-feature">
-    <div><span class="eyebrow">PRUEBA ALGO HOY</span><h2>${esc(suggestion)}</h2><p>Allen adapta la práctica a lo que ya vienes explorando.</p><button data-page="Aventura">Empezar una misión</button></div>
-    <img src="/static/assets/allen-study.svg" alt="Allen estudiando">
-   </article>
-   <article class="v2-home-local">
-    <span class="eyebrow">LOCAL POR DISEÑO</span><h2>Tu aprendizaje puede quedarse en tu equipo.</h2><p>Perfiles, progreso, biblioteca y conversaciones se gestionan localmente según tus preferencias.</p><button data-page="Privacidad">Cómo cuidamos tus datos</button>
-   </article>
-  </section>
-  <section class="v2-path-panel"><div><span class="eyebrow">MÉTODO ALLEN</span><h2>Descubre → practica → comprueba → domina.</h2><p>No se trata solo de leer una respuesta. Cada paso busca que hagas algo con la idea.</p></div><div class="v2-path-steps"><span><b>1</b>Descubre</span><span><b>2</b>Practica</span><span><b>3</b>Comprueba</span><span><b>4</b>Domina</span></div></section>`;
-}
-
-function recommendFor(subject){
- const key=String(subject||'').toLowerCase();
- if(key.includes('program'))return 'Convierte una explicación de Python en un reto corto.';
- if(key.includes('red'))return 'Repasa máscaras y prueba la misión “Recupera la red”.';
- if(key.includes('mat'))return 'Haz un ejercicio y explica por qué funciona el resultado.';
- if(key.includes('ingl'))return 'Practica cinco frases y crea una tarjeta con la más difícil.';
- if(key.includes('ia'))return 'Compara entrenamiento e inferencia con un ejemplo propio.';
- if(key.includes('ciber'))return 'Haz un repaso de MFA, phishing y copias de seguridad.';
- return 'Elige un tema reciente y conviértelo en una pregunta de práctica.';
-}
-
 export function chatV2Bar({subject='General',level='Tu nivel',mode='Tutor'}={}){
  return `<div class="v2-chat-context"><span><small>Tema</small><b>${esc(subject)}</b></span><span><small>Nivel</small><b>${esc(level)}</b></span><span><small>Modo</small><b>${esc(mode)}</b></span></div>
  <div class="v2-chat-actions" aria-label="Acciones de aprendizaje">
@@ -198,22 +81,15 @@ export const chatActionText={
  summary:'Resume lo anterior en puntos clave y termina con una pregunta de repaso.'
 };
 
-export function achievementPanel(progress={},results=[]){
- const cards=achievements.map(a=>{const unlocked=a.test(progress,results);return `<article class="v2-achievement ${unlocked?'unlocked':'locked'}"><b>${a.icon}</b><span><strong>${esc(a.name)}</strong><small>${unlocked?'Desbloqueado':'Sigue aprendiendo para descubrirlo'}</small></span></article>`;}).join('');
- const subjects=(progress.subjects||[]).slice().sort((a,b)=>(b.seconds||0)-(a.seconds||0));
- const maxSubject=Math.max(1,...subjects.map(s=>s.seconds||0));
- const subjectBars=subjects.length?subjects.slice(0,6).map(s=>`<div class="v2-subject-bar"><div class="row spaced"><span>${esc(s.subject)}</span><small>${Math.max(1,Math.round((s.seconds||0)/60))} min</small></div><div><i data-width-pct="${Math.max(6,Math.round((s.seconds||0)/maxSubject*100))}"></i></div></div>`).join(''):'<p class="muted">Cuando estudies, aquí aparecerán tus temas más explorados.</p>';
- const week=progress.week||[];
- const maxDay=Math.max(1,...week.map(d=>d.seconds||0));
- const labels=['D','L','M','X','J','V','S'];
- const weekBars=week.length?week.map(d=>{const day=new Date(d.day+'T12:00:00');const height=Math.max(7,Math.round((d.seconds||0)/maxDay*100));return `<div class="v2-week-day" title="${Math.round((d.seconds||0)/60)} min"><div><i data-height-pct="${height}"></i></div><span>${labels[day.getDay()]}</span></div>`;}).join(''):'';
- const rec=subjects.length?recommendFor(subjects[0]?.subject):'Empieza con una pregunta y completa tu primer reto.';
- return `<section class="v2-progress-section"><div class="section-head"><h2>Tus logros</h2><p>Reconocen constancia y exploración, no competencia.</p></div><div class="v2-achievements">${cards}</div></section>
- <section class="v2-progress-insights">
-  <article><span class="eyebrow">TEMAS EXPLORADOS</span><h2>En qué has invertido tu tiempo</h2>${subjectBars}</article>
-  <article><span class="eyebrow">ÚLTIMOS 7 DÍAS</span><h2>Actividad local</h2><div class="v2-week-chart">${weekBars}</div><p class="muted">Solo muestra tiempo activo registrado en este dispositivo.</p></article>
- </section>
- <section class="v2-recommendation"><img src="/static/assets/allen-thinking.svg" alt=""><div><span class="eyebrow">SIGUIENTE PASO</span><h2>${esc(rec)}</h2><p>Es una sugerencia local basada en tu actividad agregada.</p></div></section>`;
+function recommendFor(subject){
+ const key=String(subject||'').toLowerCase();
+ if(key.includes('program'))return 'Convierte una explicación de Python en un reto corto.';
+ if(key.includes('red'))return 'Repasa máscaras y prueba la misión “Recupera la red”.';
+ if(key.includes('mat'))return 'Haz un ejercicio y explica por qué funciona el resultado.';
+ if(key.includes('ingl'))return 'Practica cinco frases y crea una tarjeta con la más difícil.';
+ if(key.includes('ia'))return 'Compara entrenamiento e inferencia con un ejemplo propio.';
+ if(key.includes('ciber'))return 'Haz un repaso de MFA, phishing y copias de seguridad.';
+ return 'Elige un tema reciente y conviértelo en una pregunta de práctica.';
 }
 
 export function studyMethodPage(){

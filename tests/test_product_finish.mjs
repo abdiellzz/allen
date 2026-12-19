@@ -28,8 +28,8 @@ test('loading and empty states are structured and accessible',()=>{
  assert.ok(ui.includes('polished-empty'));
 });
 
-test('responsive finish includes phone breakpoint and focus visibility',()=>{
- assert.ok(css.includes('@media(max-width:430px)'));
+test('desktop finish keeps keyboard focus and shared UI states',()=>{
+ assert.ok(!css.includes('@media(max-width:430px)'));
  assert.ok(css.includes(':focus-visible'));
  assert.ok(css.includes('.global-error'));
  assert.ok(css.includes('.skeleton-grid'));

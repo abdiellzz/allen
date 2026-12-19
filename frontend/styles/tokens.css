@@ -1,0 +1,59 @@
+/* ALLEN design tokens — source of truth: frontend/styles/tokens.css
+   Shared vocabulary for the desktop application and Fair mode.
+   Scale: 4px base with 8px layout rhythm (Atlassian-inspired).
+   Color roles and themes follow Material 3 / Fluent accessibility guidance. */
+:root{
+  --allen-font-sans:Inter,ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,sans-serif;
+  --allen-font-mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+
+  --allen-canvas:#f3f6f2;
+  --allen-surface:#ffffff;
+  --allen-surface-subtle:#f8faf7;
+  --allen-ink:#18221e;
+  --allen-muted:#58665e;
+  --allen-border:#d9e2db;
+  --allen-border-strong:#b9c9be;
+
+  --allen-brand:#1f5b49;
+  --allen-brand-hover:#154638;
+  --allen-brand-soft:#e5f0ea;
+  --allen-on-brand:#ffffff;
+  --allen-accent:#a94f18;
+  --allen-accent-hover:#873b0e;
+  --allen-accent-bright:#ef9b62;
+  --allen-accent-soft:#fff0e3;
+  --allen-on-accent:#ffffff;
+
+  --allen-nav:#153b31;
+  --allen-nav-deep:#0e2c25;
+  --allen-nav-ink:#eef6f1;
+  --allen-nav-muted:#b3c9bf;
+  --allen-danger:#963e31;
+  --allen-danger-soft:#fff0ec;
+  --allen-warning:#785014;
+  --allen-success:#1f5b49;
+
+  --allen-space-1:4px;
+  --allen-space-2:8px;
+  --allen-space-3:12px;
+  --allen-space-4:16px;
+  --allen-space-5:24px;
+  --allen-space-6:32px;
+  --allen-space-7:48px;
+  --allen-space-8:64px;
+
+  --allen-radius-sm:10px;
+  --allen-radius-md:16px;
+  --allen-radius-lg:22px;
+  --allen-radius-pill:999px;
+  --allen-shadow-1:0 4px 16px rgba(20,47,37,.07);
+  --allen-shadow-2:0 18px 46px rgba(20,47,37,.12);
+  --allen-focus:var(--allen-accent);
+  --allen-focus-on-dark:#f2b184;
+  --allen-ring:rgba(169,79,24,.26);
+  --allen-control-size:44px;
+  --allen-content:1420px;
+  --allen-duration-fast:140ms;
+  --allen-duration:200ms;
+  --allen-ease:cubic-bezier(.2,0,0,1);
+}
