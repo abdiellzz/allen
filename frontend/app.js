@@ -71,11 +71,76 @@ function teacherSetupGate(){
 
 function cloudLoginGate(){
  document.body.classList.add('license-locked');
- content.innerHTML=`<section class="license-gate" aria-labelledby="cloud-login-title"><div class="license-card"><div class="license-mark">${icon('cloud',28)}</div><span class="eyebrow">CUENTA ALLEN</span><h1 id="cloud-login-title">Tus datos te acompañan</h1><p>Inicia sesión para abrir tu espacio privado. Los datos de cada cuenta se guardan por separado en Supabase.</p><form id="cloud-login-form" class="stack"><label>Correo electrónico<input id="cloud-login-email" type="email" autocomplete="email" maxlength="254" required></label><label>Contraseña<input id="cloud-login-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label><div class="row"><button type="button" class="primary" id="cloud-login-submit">Iniciar sesión</button><button type="button" id="cloud-register-submit">Crear cuenta</button></div></form><p id="cloud-login-feedback" class="muted" role="status" aria-live="polite"></p><p class="muted">Al crear una cuenta, confirma el correo desde el enlace que te enviemos y luego vuelve para iniciar sesión.</p></div></section>`;
- const feedback=$('#cloud-login-feedback');
- const run=action=>guarded(async()=>{const email=$('#cloud-login-email').value.trim(),password=$('#cloud-login-password').value;if(!email||password.length<8)throw new Error('Escribe un correo y una contraseña de al menos 8 caracteres.');feedback.textContent='Conectando de forma segura…';const message=action==='signup'?await cloudSync.signUp(email,password):await cloudSync.signIn(email,password);feedback.textContent=message;if(cloudSync.signedIn)location.reload();else $('#cloud-login-password').value='';});
- $('#cloud-login-submit').onclick=()=>run('signin');
- $('#cloud-register-submit').onclick=()=>run('signup');
+ content.innerHTML=`<section class="cloud-login-gate" aria-labelledby="cloud-login-title">
+  <div class="cloud-login-card">
+   <span class="cloud-login-star star-one" aria-hidden="true">✦</span><span class="cloud-login-star star-two" aria-hidden="true">✦</span><span class="cloud-login-star star-three" aria-hidden="true">✦</span><span class="cloud-login-star star-four" aria-hidden="true">✦</span>
+   <div class="cloud-login-fields">
+    <div class="cloud-login-brand"><span>i</span>Allen</div>
+    <div class="cloud-login-tabs" role="group" aria-label="Acceso a tu cuenta">
+     <button type="button" id="cloud-login-tab" aria-pressed="true">Iniciar sesión</button>
+     <button type="button" id="cloud-register-tab" aria-pressed="false">Crear cuenta</button>
+    </div>
+    <div class="cloud-login-heading">
+     <h1 id="cloud-login-title">Tus datos te acompañan</h1>
+     <p id="cloud-login-description">Inicia sesión para abrir tu espacio privado.</p>
+    </div>
+    <form id="cloud-login-form">
+     <label for="cloud-login-email">Correo electrónico</label>
+     <input id="cloud-login-email" type="email" autocomplete="email" maxlength="254" required>
+     <label for="cloud-login-password">Contraseña</label>
+     <div class="cloud-login-password-wrap">
+      <input id="cloud-login-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+      <button type="button" id="cloud-login-toggle-password" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+     </div>
+     <button type="submit" class="cloud-login-action" id="cloud-login-submit"><span id="cloud-login-action-label">Iniciar sesión</span><span aria-hidden="true">→</span></button>
+    </form>
+    <p id="cloud-login-feedback" role="status" aria-live="polite"></p>
+    <p id="cloud-login-note" hidden>Al crear una cuenta, confirma el correo desde el enlace que te enviemos y luego vuelve para iniciar sesión.</p>
+   </div>
+   <div class="cloud-login-mascot">
+    <div class="cloud-login-bubble">
+     <h2 id="cloud-login-bubble-title">¡Hola, soy Allen!</h2>
+     <span aria-hidden="true"></span>
+     <p id="cloud-login-bubble-text">Tu guía para aprender, practicar y avanzar. ¿Entramos juntos?</p>
+    </div>
+    <img src="/static/assets/cloud-login/allen.png" alt="Allen, el mono naranja con mochila, saludando">
+   </div>
+  </div>
+ </section>`;
+ const form=$('#cloud-login-form'),email=$('#cloud-login-email'),password=$('#cloud-login-password'),feedback=$('#cloud-login-feedback'),submit=$('#cloud-login-submit'),toggle=$('#cloud-login-toggle-password'),loginTab=$('#cloud-login-tab'),registerTab=$('#cloud-register-tab'),card=content.querySelector('.cloud-login-card');
+ let mode='signin',busy=false;
+ function bubble(focus=''){
+  const messages=busy?['¡Allá vamos!','Prepárate, esto se pone divertido.']:focus==='email'?['¿Cuál es tu correo?','Con él te reconozco cuando vuelvas.']:focus==='password'?['Shhh, no estoy mirando','Tu contraseña es solo tuya.']:mode==='signin'?['¡Hola, soy Allen!','Tu guía para aprender, practicar y avanzar. ¿Entramos juntos?']:['¡Qué bueno verte!','Crea tu cuenta y empezamos tu primera aventura.'];
+  $('#cloud-login-bubble-title').textContent=messages[0];$('#cloud-login-bubble-text').textContent=messages[1];
+  card.dataset.mascot=busy?'busy':focus;
+ }
+ function setMode(next){
+  if(busy)return;
+  mode=next;const login=mode==='signin';
+  loginTab.setAttribute('aria-pressed',String(login));registerTab.setAttribute('aria-pressed',String(!login));
+  $('#cloud-login-title').textContent=login?'Tus datos te acompañan':'Crea tu espacio';
+  $('#cloud-login-description').textContent=login?'Inicia sesión para abrir tu espacio privado.':'Crea tu cuenta en un minuto y empieza a aprender con Allen.';
+  $('#cloud-login-action-label').textContent=login?'Iniciar sesión':'Crear cuenta';
+  $('#cloud-login-note').hidden=login;
+  password.autocomplete=login?'current-password':'new-password';password.value='';feedback.textContent='';
+  password.type='password';toggle.textContent='Mostrar';toggle.setAttribute('aria-label','Mostrar contraseña');toggle.setAttribute('aria-pressed','false');
+  bubble();
+ }
+ loginTab.onclick=()=>setMode('signin');registerTab.onclick=()=>setMode('signup');
+ toggle.onclick=()=>{const show=password.type==='password';password.type=show?'text':'password';toggle.textContent=show?'Ocultar':'Mostrar';toggle.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');toggle.setAttribute('aria-pressed',String(show));};
+ email.onfocus=()=>bubble('email');password.onfocus=()=>bubble('password');
+ email.onblur=password.onblur=()=>bubble();
+ form.onsubmit=async event=>{
+  event.preventDefault();if(busy||!form.reportValidity())return;
+  if(!email.value.trim()||password.value.length<8){feedback.textContent='Escribe un correo y una contraseña de al menos 8 caracteres.';return;}
+  busy=true;submit.disabled=loginTab.disabled=registerTab.disabled=email.disabled=password.disabled=toggle.disabled=true;
+  feedback.textContent='Conectando de forma segura…';bubble();
+  try{
+   feedback.textContent=mode==='signup'?await cloudSync.signUp(email.value.trim(),password.value):await cloudSync.signIn(email.value.trim(),password.value);
+   if(cloudSync.signedIn)location.reload();else password.value='';
+  }catch(error){feedback.textContent=error.message||'No se pudo completar la solicitud. Inténtalo de nuevo.';}
+  finally{busy=false;submit.disabled=loginTab.disabled=registerTab.disabled=email.disabled=password.disabled=toggle.disabled=false;bubble();}
+ };
 }
 
 function licenseGate(status){
